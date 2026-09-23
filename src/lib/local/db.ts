@@ -2,7 +2,7 @@ import Dexie, { type EntityTable } from "dexie";
 
 /**
  * Data that never leaves the phone: the workout plan, workout sessions, and daily sleep /
- * nutrition logs. It feeds the Weekly Progress tiles and the Workout screen. The squad sees
+ * nutrition logs. It feeds the Workout screen. The squad sees
  * none of it — only check-ins go to the server.
  *
  * One database per signed-in account (`squad-local-<userId>`), so two people sharing a

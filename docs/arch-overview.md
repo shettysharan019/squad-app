@@ -20,9 +20,10 @@ Android, with no app store.
 ┌──────────────────────────┐   HTTPS   ┌───────────────────────────────┐
 │ React UI                 │──────────▶│ proxy.ts  (JWT cookie check)  │
 │ IndexedDB  (Dexie)       │           │ pages / server actions        │──▶ Neon Postgres (Singapore)
-│   workouts, sleep, food  │           │ /api/checkins/photos (upload) │      users, squads, check-ins…
+│   workouts, sleep, food  │           │ /api/checkins/photos (upload) │      users, squads, check-ins, avatars
 │ sw.js  (push only)       │◀── push ──│ /api/photos/[id]  (302 →)     │──▶ Cloudflare R2 (private bucket)
-└──────────────────────────┘           │ /api/cron/sunday  (Vercel Cron)│      squads/<squad>/<user>/…
+│                          │           │ /api/avatars/[userId] (bytes) │      squads/<squad>/<user>/…
+└──────────────────────────┘           │ /api/cron/sunday  (Vercel Cron)│
                                        └───────────────────────────────┘
 ```
 
@@ -48,13 +49,14 @@ Android, with no app store.
 | `src/app/(app)/` | Home, Progress, Squad, Profile — the bottom-nav shell |
 | `src/app/(flow)/` | Check-in and Workout — focused screens with a back bar |
 | `src/app/welcome`, `src/app/join/[code]` | Create / join a squad; invite links |
-| `src/app/api/` | Auth, photo upload, photo read, Sunday cron |
+| `src/app/api/` | Auth, photo upload, photo read, profile pictures, Sunday cron |
 | `src/lib/squads/access.ts` | **The gate**: `SquadScope`, `appContext`, `requireScope` |
 | `src/lib/squads/actions.ts` | Create, join, switch, leave, remove, delete, rename, new code |
 | `src/lib/checkins/` | Queries (`queries.ts`), writes (`write.ts`), actions (`actions.ts`) |
+| `src/lib/avatars/` | Profile pictures: read access check, set, remove |
 | `src/lib/storage/` | R2 client, key layout, image sniffing |
 | `src/lib/push/` | Sending and subscription actions |
-| `src/lib/local/` | IndexedDB schema, starter plan, weekly stats |
+| `src/lib/local/` | IndexedDB schema, starter plan |
 | `src/lib/dates.ts` | IST calendar and week keys — every date goes through here |
 | `src/lib/db/` | Drizzle schema and migrations |
 | `src/components/ui/` | Primitives from the design system |

@@ -16,7 +16,7 @@ Defined once in `src/app/globals.css` (`@theme`). Components use the names, neve
 | --- | --- | --- |
 | `canvas` | `#F6F6F3` | Page background |
 | `surface` | `#FFFFFF` | Cards, inputs, list rows |
-| `surface-2` | `#EFF0EC` | Chips, photo slots, stat tiles, unselected tabs |
+| `surface-2` | `#EFF0EC` | Chips, photo slots, unselected tabs |
 | `line` | `#E4E5E1` | Hairline borders |
 | `ink` | `#121413` | Headings, body, **every primary button** |
 | `ink-soft` | `#5E6360` | Secondary text, captions, labels (5.6:1 on canvas) |
@@ -62,7 +62,7 @@ All in `src/components/ui/`.
 | `Button` | `primary` = full-width ink pill 56px tall, white label, optional trailing arrow. `secondary` = white with line border. `ghost` = text only. |
 | `IconButton` | 40px circle, transparent; requires `label` (becomes `aria-label`). |
 | `Card` | `surface`, `--radius-card`, no shadow, 1px `line` border only on list rows. |
-| `Avatar` | Initials in a 52px circle; `surface-2` for friends, `sage` for "You"; tick badge when checked in. |
+| `Avatar` | The person's uploaded picture (`src`, an `/api/avatars/…` URL), else initials in a 52px circle — `surface-2` for friends, `sage` for "You"; tick badge when checked in. |
 | `SegmentedTabs` | Pill track in `surface-2`; active tab is an `ink` pill with white text. Also the week chips. |
 | `SectionHeader` | Section title left, `ink-soft` action ("See all", "This week ›") right. |
 | `StatTile` | `surface-2` tile, coloured icon, big value, caption. Rail scrolls horizontally with the next tile clipped. |
@@ -76,7 +76,8 @@ All in `src/components/ui/`.
 - `(app)` screens end above a fixed bottom nav (Home, Progress, **+**, Squad, Profile). The
   + is a 56px green circle; the active tab shows a filled icon, bold label and `aria-current`.
 - `(flow)` screens (check-in, workout, compare) have a `TopBar` and a sticky bottom CTA.
-- Design at 360px first. Tiles and avatars become horizontal rails; nothing else scrolls sideways.
+- Design at 360px first. Avatars become a horizontal rail; nothing else scrolls sideways.
+- Lists of dates run oldest first, top to bottom — the story reads forward.
 
 ## 5. Motion
 

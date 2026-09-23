@@ -1,4 +1,5 @@
 import {
+  customType,
   foreignKey,
   index,
   integer,
@@ -39,6 +40,22 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   image: text("image"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+/**
+ * A profile picture, stored in Postgres rather than R2: it belongs to the person, not to a
+ * squad, so it has no `squads/<squadId>/…` home, and at ~20 KB it is cheaper to keep here than
+ * to copy into every squad. Served only through `/api/avatars/<userId>`.
+ */
+export const userAvatars = pgTable("user_avatars", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  bytes: bytea("bytes").notNull(),
+  contentType: text("content_type").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const squads = pgTable("squads", {

@@ -13,9 +13,10 @@ import { cn } from "@/lib/cn";
  * a screen reader as well as a thumb.
  */
 export function Compare({ checkIns }: { checkIns: CheckInView[] }) {
+  // Oldest first: "before" defaults to the first check-in, "after" to the latest.
   const withPhotos = checkIns.filter((c) => c.photos.length > 0);
-  const [beforeId, setBeforeId] = useState(withPhotos[withPhotos.length - 1]?.id);
-  const [afterId, setAfterId] = useState(withPhotos[0]?.id);
+  const [beforeId, setBeforeId] = useState(withPhotos[0]?.id);
+  const [afterId, setAfterId] = useState(withPhotos[withPhotos.length - 1]?.id);
   const [pose, setPose] = useState<Pose>("front");
   const [mode, setMode] = useState<"slider" | "side">("slider");
   const [split, setSplit] = useState(50);
@@ -28,8 +29,8 @@ export function Compare({ checkIns }: { checkIns: CheckInView[] }) {
     );
   }
 
-  const before = withPhotos.find((c) => c.id === beforeId) ?? withPhotos[withPhotos.length - 1];
-  const after = withPhotos.find((c) => c.id === afterId) ?? withPhotos[0];
+  const before = withPhotos.find((c) => c.id === beforeId) ?? withPhotos[0];
+  const after = withPhotos.find((c) => c.id === afterId) ?? withPhotos[withPhotos.length - 1];
   const bPhoto = before.photos.find((p) => p.pose === pose);
   const aPhoto = after.photos.find((p) => p.pose === pose);
 

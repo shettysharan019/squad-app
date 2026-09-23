@@ -2,7 +2,7 @@ import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { ChevronRight } from "lucide-react";
 import { appContext } from "@/lib/squads/access";
-import { consistency, listMembers, submittedUserIds } from "@/lib/checkins/queries";
+import { listMembers, squadProgress, submittedUserIds } from "@/lib/checkins/queries";
 import { db, schema } from "@/lib/db";
 import { daysBetween, formatFullDay, greetingFor, hourIST, todayIST, weekKeyFor } from "@/lib/dates";
 import { copy } from "@/lib/copy";
@@ -12,7 +12,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { SectionHeader } from "@/components/ui/primitives";
 import { SquadSwitcher } from "@/components/squads/squad-switcher";
 import { InviteAvatar } from "@/components/squads/invite-button";
-import { WeeklyTiles } from "@/components/progress/weekly-tiles";
+import { SquadProgress } from "@/components/progress/squad-progress";
 
 export default async function Home() {
   const { user, squads, active, scope } = await appContext();
@@ -20,14 +20,13 @@ export default async function Home() {
   const today = todayIST(now);
   const week = weekKeyFor(today);
 
-  const [members, submitted, squad] = await Promise.all([
+  const [members, submitted, squad, progress] = await Promise.all([
     listMembers(scope),
     submittedUserIds(scope, week),
     db().query.squads.findFirst({ where: eq(schema.squads.id, scope.squadId) }),
+    squadProgress(scope),
   ]);
   const me = members.find((m) => m.userId === user.id);
-  const joinedOn = me ? todayIST(me.joinedAt) : today;
-  const streak = await consistency(scope, joinedOn, today);
 
   const checkedIn = submitted.has(user.id);
   const daysLeft = daysBetween(today, week);
@@ -37,12 +36,7 @@ export default async function Home() {
     <AppFrame>
       <header className="flex h-14 items-center justify-between">
         <Wordmark className="text-[30px]" />
-        <div className="flex items-center gap-2">
-          <SquadSwitcher squads={squads} activeId={active.id} />
-          <Link href="/profile" aria-label="Profile">
-            <Avatar name={user.name} you size={40} />
-          </Link>
-        </div>
+        <SquadSwitcher squads={squads} activeId={active.id} />
       </header>
 
       <section className="mt-6">
@@ -79,14 +73,14 @@ export default async function Home() {
         <ul className="no-scrollbar -mx-6 mt-4 flex gap-3 overflow-x-auto px-6">
           {me ? (
             <li className="flex w-[60px] shrink-0 flex-col items-center gap-1.5">
-              <Avatar name={me.name} you checkedIn={submitted.has(me.userId)} />
+              <Avatar name={me.name} src={me.avatar} you checkedIn={submitted.has(me.userId)} />
               <span className="text-[13px] text-ink-soft">You</span>
             </li>
           ) : null}
           {others.map((m) => (
             <li key={m.userId}>
               <Link href={`/squad/member/${m.userId}`} className="flex w-[60px] shrink-0 flex-col items-center gap-1.5">
-                <Avatar name={m.name} checkedIn={submitted.has(m.userId)} />
+                <Avatar name={m.name} src={m.avatar} checkedIn={submitted.has(m.userId)} />
                 <span className="w-full truncate text-center text-[13px] text-ink-soft">{m.name.split(" ")[0]}</span>
               </Link>
             </li>
@@ -106,12 +100,13 @@ export default async function Home() {
         )}
       </section>
 
-      <section className="mt-8">
-        <SectionHeader title="Weekly Progress" action={{ label: "This week", href: "/progress" }} />
-        <div className="mt-4">
-          <WeeklyTiles weekKey={week} consistency={streak} />
-        </div>
-      </section>
+      {others.length > 0 ? (
+        <section className="mt-8 mb-4">
+          <h2 className="text-[17px] font-semibold">{active.name}</h2>
+          <p className="mt-1 mb-3 text-sm text-ink-soft">Tap someone to see their progress.</p>
+          <SquadProgress members={others} progress={progress} />
+        </section>
+      ) : null}
     </AppFrame>
   );
 }

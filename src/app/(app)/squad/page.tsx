@@ -58,7 +58,7 @@ export default async function SquadPage({ searchParams }: PageProps<"/squad">) {
         <ul className="mt-3 flex flex-wrap gap-2" aria-label="Not checked in yet">
           {waiting.map((m) => (
             <li key={m.userId} className="flex items-center gap-2 rounded-full bg-surface-2 py-1 pr-3 pl-1 text-sm text-ink-soft">
-              <Avatar name={m.name} you={m.userId === ctx.user.id} size={24} />
+              <Avatar name={m.name} src={m.avatar} you={m.userId === ctx.user.id} size={24} />
               {m.userId === ctx.user.id ? "You" : m.name.split(" ")[0]} · not yet
             </li>
           ))}

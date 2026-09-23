@@ -26,7 +26,7 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
 | Compression | `src/lib/client/compress.ts` |
 | Upload | `src/app/api/checkins/photos/route.ts`, `src/lib/checkins/write.ts` |
 | Save / delete / react | `src/lib/checkins/actions.ts` |
-| Feed, timeline, consistency | `src/lib/checkins/queries.ts` |
+| Feed, timeline (oldest first), squad progress | `src/lib/checkins/queries.ts` |
 | Serving a photo | `src/app/api/photos/[id]/route.ts`, `signedGetUrl` in `src/lib/storage/r2.ts` |
 | Screens | `src/components/checkin/`, `src/components/feed/`, `src/components/progress/` |
 

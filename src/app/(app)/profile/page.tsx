@@ -5,7 +5,8 @@ import { signOut } from "@/auth";
 import { appContext } from "@/lib/squads/access";
 import { db, schema } from "@/lib/db";
 import { AppFrame, ScreenTitle } from "@/components/ui/layout";
-import { Avatar } from "@/components/ui/avatar";
+import { AvatarEditor } from "@/components/profile/avatar-editor";
+import { avatarUrl, myAvatarUrl } from "@/lib/avatars/queries";
 import { SquadManager } from "@/components/squads/squad-manager";
 import { NotificationToggle } from "@/components/pwa/notification-toggle";
 import { InstallHint } from "@/components/pwa/install-hint";
@@ -15,15 +16,24 @@ export default async function ProfilePage() {
   const ids = squads.map((s) => s.id);
 
   // Only squads you belong to (`ids` comes from your own membership rows).
-  const [squadRows, memberRows] = await Promise.all([
+  const [squadRows, memberRows, myAvatar] = await Promise.all([
     db().select().from(schema.squads).where(inArray(schema.squads.id, ids)),
     db()
-      .select({ squadId: schema.squadMembers.squadId, userId: schema.squadMembers.userId, role: schema.squadMembers.role, name: schema.users.name })
+      .select({
+        squadId: schema.squadMembers.squadId,
+        userId: schema.squadMembers.userId,
+        role: schema.squadMembers.role,
+        name: schema.users.name,
+        avatarAt: schema.userAvatars.updatedAt,
+      })
       .from(schema.squadMembers)
       .innerJoin(schema.users, eq(schema.users.id, schema.squadMembers.userId))
+      .leftJoin(schema.userAvatars, eq(schema.userAvatars.userId, schema.squadMembers.userId))
       .where(inArray(schema.squadMembers.squadId, ids))
       .orderBy(asc(schema.squadMembers.joinedAt)),
+    myAvatarUrl(user.id),
   ]);
+  const members = memberRows.map(({ avatarAt, ...m }) => ({ ...m, avatar: avatarUrl(m.userId, avatarAt) }));
 
   async function logout() {
     "use server";
@@ -33,13 +43,10 @@ export default async function ProfilePage() {
   return (
     <AppFrame>
       <ScreenTitle title="Profile" />
-      <div className="flex items-center gap-4">
-        <Avatar name={user.name} you size={60} />
-        <div className="min-w-0">
-          <p className="truncate text-lg font-semibold">{user.name}</p>
-          <p className="truncate text-sm text-ink-soft">{user.email}</p>
-        </div>
-      </div>
+      <AvatarEditor name={user.name} src={myAvatar}>
+        <p className="truncate text-lg font-semibold">{user.name}</p>
+        <p className="truncate text-sm text-ink-soft">{user.email}</p>
+      </AvatarEditor>
 
       <section className="mt-8">
         <h2 className="mb-3 text-[17px] font-semibold">Your squads</h2>
@@ -51,7 +58,7 @@ export default async function ProfilePage() {
               <SquadManager
                 key={s.id}
                 squad={{ id: s.id, name: row.name, inviteCode: row.inviteCode, role: s.role }}
-                members={memberRows.filter((m) => m.squadId === s.id)}
+                members={members.filter((m) => m.squadId === s.id)}
                 youId={user.id}
                 active={s.id === active.id}
               />
@@ -74,10 +81,6 @@ export default async function ProfilePage() {
           <LogOut className="size-5" aria-hidden /> Sign out
         </button>
       </form>
-      <p className="mt-6 mb-4 text-xs text-ink-soft">
-        Workouts, sleep and nutrition logs stay on this phone. Check-in photos, weight and notes are visible to the squad you post
-        them to, and nobody else.
-      </p>
     </AppFrame>
   );
 }

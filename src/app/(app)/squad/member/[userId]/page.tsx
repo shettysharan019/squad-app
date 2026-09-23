@@ -8,8 +8,9 @@ import { ProgressView } from "@/components/progress/progress-view";
  * A squad-mate's history — only inside the squad you are both viewing. The same person's
  * check-ins in a squad you are not in never appear here, even if you share another squad.
  */
-export default async function MemberPage({ params }: PageProps<"/squad/member/[userId]">) {
+export default async function MemberPage({ params, searchParams }: PageProps<"/squad/member/[userId]">) {
   const { userId } = await params;
+  const { from } = await searchParams;
   const { user, scope } = await appContext();
   if (!isUuid(userId) || !(await isMember(scope, userId))) notFound();
 
@@ -19,7 +20,7 @@ export default async function MemberPage({ params }: PageProps<"/squad/member/[u
 
   return (
     <AppFrame>
-      <TopBar backHref="/squad" />
+      <TopBar backHref={from === "home" ? "/home" : "/squad"} />
       <ScreenTitle title={userId === user.id ? "You" : member.name} subtitle={`${checkIns.length} check-in${checkIns.length === 1 ? "" : "s"}`} />
       <ProgressView checkIns={checkIns} own={userId === user.id} />
     </AppFrame>

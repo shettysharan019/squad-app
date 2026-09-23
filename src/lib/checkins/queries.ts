@@ -2,7 +2,8 @@ import { and, asc, desc, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import type { Pose } from "@/lib/db/schema";
 import type { SquadScope } from "@/lib/squads/access";
-import { addDays, weekKeyFor } from "@/lib/dates";
+import { addDays } from "@/lib/dates";
+import { avatarUrl } from "@/lib/avatars/queries";
 
 /**
  * Read models for check-ins. Every function takes a `SquadScope` and filters by
@@ -24,7 +25,7 @@ export type CheckInView = {
 export type Member = {
   userId: string;
   name: string;
-  image: string | null;
+  avatar: string | null;
   role: "owner" | "member";
   joinedAt: Date;
 };
@@ -50,18 +51,20 @@ async function photosFor(scope: SquadScope, checkInIds: string[]): Promise<Map<s
 }
 
 export async function listMembers(scope: SquadScope): Promise<Member[]> {
-  return db()
+  const rows = await db()
     .select({
       userId: schema.squadMembers.userId,
       name: schema.users.name,
-      image: schema.users.image,
+      avatarAt: schema.userAvatars.updatedAt,
       role: schema.squadMembers.role,
       joinedAt: schema.squadMembers.joinedAt,
     })
     .from(schema.squadMembers)
     .innerJoin(schema.users, eq(schema.users.id, schema.squadMembers.userId))
+    .leftJoin(schema.userAvatars, eq(schema.userAvatars.userId, schema.squadMembers.userId))
     .where(eq(schema.squadMembers.squadId, scope.squadId))
     .orderBy(asc(schema.squadMembers.joinedAt));
+  return rows.map(({ avatarAt, ...m }) => ({ ...m, avatar: avatarUrl(m.userId, avatarAt) }));
 }
 
 export async function isMember(scope: SquadScope, userId: string): Promise<boolean> {
@@ -86,7 +89,7 @@ export async function myCheckIn(scope: SquadScope, weekOf: string): Promise<Chec
 }
 
 /**
- * A member's history in this squad, newest first. Other people's drafts are never returned:
+ * A member's history in this squad, oldest first. Other people's drafts are never returned:
  * a check-in reaches the squad only once its owner submits it.
  */
 export async function memberTimeline(scope: SquadScope, memberId: string): Promise<CheckInView[]> {
@@ -100,14 +103,14 @@ export async function memberTimeline(scope: SquadScope, memberId: string): Promi
         memberId === scope.userId ? undefined : isNotNull(schema.checkIns.submittedAt),
       ),
     )
-    .orderBy(desc(schema.checkIns.weekOf));
+    .orderBy(asc(schema.checkIns.weekOf));
   const photos = await photosFor(scope, rows.map((r) => r.id));
   return rows.map((r) => toView(r, photos.get(r.id) ?? []));
 }
 
 export type FeedItem = CheckInView & {
   name: string;
-  image: string | null;
+  avatar: string | null;
   reactions: { emoji: string; count: number; mine: boolean }[];
   previousWeightKg: number | null;
 };
@@ -115,9 +118,10 @@ export type FeedItem = CheckInView & {
 /** Submitted check-ins for one week in this squad, with reactions. */
 export async function weekFeed(scope: SquadScope, weekOf: string): Promise<FeedItem[]> {
   const rows = await db()
-    .select({ checkIn: schema.checkIns, name: schema.users.name, image: schema.users.image })
+    .select({ checkIn: schema.checkIns, name: schema.users.name, avatarAt: schema.userAvatars.updatedAt })
     .from(schema.checkIns)
     .innerJoin(schema.users, eq(schema.users.id, schema.checkIns.userId))
+    .leftJoin(schema.userAvatars, eq(schema.userAvatars.userId, schema.checkIns.userId))
     .where(
       and(
         eq(schema.checkIns.squadId, scope.squadId),
@@ -148,7 +152,7 @@ export async function weekFeed(scope: SquadScope, weekOf: string): Promise<FeedI
   ]);
 
   const prevWeight = new Map(previous.map((p) => [p.userId, p.weightKg]));
-  return rows.map(({ checkIn, name, image }) => {
+  return rows.map(({ checkIn, name, avatarAt }) => {
     const mine = reactionRows.filter((r) => r.checkInId === checkIn.id);
     const reactions = REACTIONS.map((emoji) => ({
       emoji,
@@ -158,7 +162,7 @@ export async function weekFeed(scope: SquadScope, weekOf: string): Promise<FeedI
     return {
       ...toView(checkIn, photos.get(checkIn.id) ?? []),
       name,
-      image,
+      avatar: avatarUrl(checkIn.userId, avatarAt),
       reactions,
       previousWeightKg: prevWeight.get(checkIn.userId) ?? null,
     };
@@ -182,39 +186,35 @@ export async function submittedUserIds(scope: SquadScope, weekOf: string): Promi
   return new Set(rows.map((r) => r.userId));
 }
 
-/**
- * Share of weeks you have checked in since joining this squad. The current week only counts
- * once you have submitted it, so a Wednesday never drags the number down.
- */
-export async function consistency(
-  scope: SquadScope,
-  joinedOn: string,
-  today: string,
-): Promise<{ pct: number; streak: number } | null> {
-  const rows = await db()
-    .select({ weekOf: schema.checkIns.weekOf })
-    .from(schema.checkIns)
-    .where(
-      and(
-        eq(schema.checkIns.squadId, scope.squadId),
-        eq(schema.checkIns.userId, scope.userId),
-        isNotNull(schema.checkIns.submittedAt),
-      ),
-    );
-  const done = new Set(rows.map((r) => r.weekOf));
-  const current = weekKeyFor(today);
-  const first = weekKeyFor(joinedOn);
-  const weeks: string[] = [];
-  for (let w = first; w <= current; w = addDays(w, 7)) {
-    if (w === current && !done.has(w)) break;
-    weeks.push(w);
-  }
-  if (weeks.length === 0) return null;
+export type MemberProgress = {
+  count: number;
+  lastWeekOf: string | null;
+  latestKg: number | null;
+  firstKg: number | null;
+};
 
-  let streak = 0;
-  for (let i = weeks.length - 1; i >= 0 && done.has(weeks[i]); i--) streak++;
-  const hit = weeks.filter((w) => done.has(w)).length;
-  return { pct: Math.round((hit / weeks.length) * 100), streak };
+/**
+ * One line per member for Home: how many weeks they have checked in here, the
+ * latest one, and their first and latest logged weight. Submitted check-ins only.
+ */
+export async function squadProgress(scope: SquadScope): Promise<Map<string, MemberProgress>> {
+  const rows = await db()
+    .select({ userId: schema.checkIns.userId, weekOf: schema.checkIns.weekOf, weightKg: schema.checkIns.weightKg })
+    .from(schema.checkIns)
+    .where(and(eq(schema.checkIns.squadId, scope.squadId), isNotNull(schema.checkIns.submittedAt)))
+    .orderBy(asc(schema.checkIns.weekOf));
+  const map = new Map<string, MemberProgress>();
+  for (const r of rows) {
+    const p = map.get(r.userId) ?? { count: 0, lastWeekOf: null, latestKg: null, firstKg: null };
+    p.count++;
+    p.lastWeekOf = r.weekOf;
+    if (r.weightKg != null) {
+      p.firstKg ??= r.weightKg;
+      p.latestKg = r.weightKg;
+    }
+    map.set(r.userId, p);
+  }
+  return map;
 }
 
 /** Squads the user can also share this week's check-in to (every squad except this one). */

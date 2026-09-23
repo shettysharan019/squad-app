@@ -1,7 +1,7 @@
 # Squad — On-device data
 
 The workout plan, workout sessions, and daily sleep and nutrition logs live in IndexedDB on
-the phone. They power the Workout screen and three of the four Weekly Progress tiles. The
+the phone. They power the Workout screen. The
 server never receives them and the squad never sees them.
 
 > Related: [arch-overview.md](./arch-overview.md)
@@ -24,7 +24,6 @@ squad-local-<userId>   (IndexedDB, via Dexie)
 | --- | --- |
 | Schema and starter plan | `src/lib/local/db.ts` |
 | Per-account instance | `src/lib/local/provider.tsx` (`LocalDbProvider`, `useLocalDb`) |
-| Tile numbers | `src/lib/local/stats.ts` (`weekStats`) |
 | Workout screen | `src/components/workout/workout-plan.tsx` |
 | Daily log sheet | `src/components/progress/daily-log-form.tsx` (from the + button) |
 
@@ -35,9 +34,9 @@ squad-local-<userId>   (IndexedDB, via Dexie)
 - **A starter push / pull / legs split** is written on first open (Mon, Tue, Wed, Fri, Sat) and is
   fully editable in Library and This Week.
 - **A workout counts once it is finished.** Ticking exercises starts a session; "Finish Workout"
-  sets `finishedAt`, and only finished sessions count toward "Workouts x/y".
-- **Empty is shown as "—".** Tiles never show a zero for a week with nothing logged.
-- **Consistency is the exception** — it comes from submitted check-ins on the server.
+  sets `finishedAt`.
+- **Sleep and nutrition are logged but not yet shown.** The + button's daily log sheet still
+  writes `dailyLogs`; no screen summarises them since the Home tiles were removed.
 
 ## 4. Limits
 

@@ -22,7 +22,7 @@ export function FeedCard({ item, you }: { item: FeedItem; you: boolean }) {
   return (
     <article className="rounded-[var(--radius-card)] bg-surface p-4">
       <header className="flex items-center gap-3">
-        <Avatar name={item.name} you={you} size={40} />
+        <Avatar name={item.name} src={item.avatar} you={you} size={40} />
         <div className="min-w-0 flex-1">
           <Link href={you ? "/progress" : `/squad/member/${item.userId}`} className="block truncate text-[15px] font-semibold">
             {you ? "You" : item.name}

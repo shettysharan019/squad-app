@@ -49,6 +49,11 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
   R2, then the membership row; the composite FKs cascade your check-ins, photos and reactions
   in that squad. Removing a member (owner only) does the same for them. Deleting a squad
   deletes `squads/<squad>/` and the squad row.
+- **Profile pictures are the one thing that crosses squads.** A picture belongs to the person,
+  not a squad, so it lives in `user_avatars` (Postgres, ~20 KB, not R2) and shows in every squad
+  they are in. `/api/avatars/<userId>` serves it only if the viewer is that person or shares a
+  squad with them (`avatarForViewer` in `src/lib/avatars/queries.ts`), and answers 404 otherwise.
+  It is deleted with the account, or from Profile ▸ Remove picture.
 - **The owner cannot leave**, only delete — a squad is never left without an owner.
 - **Invite codes** are 8 characters without 0/O/1/I/L. Anyone with the code can see the squad's
   name and size on `/join/<code>` and join. "New code" invalidates the old one.
@@ -61,6 +66,7 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
 | Draft check-in (photos added, not yet saved) | Only you |
 | Reactions | Members of that squad |
 | Squad name and member count | Anyone holding the invite code |
+| Profile picture | You, and anyone you share at least one squad with |
 | Workouts, sleep, nutrition | Nobody but your phone ([arch-local-data.md](./arch-local-data.md)) |
 
 ## 5. Extending it

@@ -6,7 +6,7 @@ import { EmptyState, ButtonLink } from "@/components/ui/primitives";
 import { Compare } from "./compare";
 import { WeightChart } from "./weight-chart";
 
-/** Shared by your own Progress tab and a squad-mate's page. */
+/** Shared by your own Progress tab and a squad-mate's page. `checkIns` is oldest first. */
 export function ProgressView({ checkIns, own }: { checkIns: CheckInView[]; own: boolean }) {
   const submitted = checkIns.filter((c) => c.submitted);
   if (checkIns.length === 0) {
@@ -20,9 +20,7 @@ export function ProgressView({ checkIns, own }: { checkIns: CheckInView[]; own: 
       </EmptyState>
     );
   }
-  const weights = [...submitted]
-    .reverse()
-    .flatMap((c) => (c.weightKg != null ? [{ weekOf: c.weekOf, kg: c.weightKg }] : []));
+  const weights = submitted.flatMap((c) => (c.weightKg != null ? [{ weekOf: c.weekOf, kg: c.weightKg }] : []));
 
   return (
     <div className="flex flex-col gap-8">

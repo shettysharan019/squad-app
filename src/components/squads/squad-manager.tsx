@@ -10,14 +10,14 @@ import { cn } from "@/lib/cn";
 
 type Props = {
   squad: { id: string; name: string; inviteCode: string; role: "owner" | "member" };
-  members: { userId: string; name: string; role: "owner" | "member" }[];
+  members: { userId: string; name: string; avatar: string | null; role: "owner" | "member" }[];
   youId: string;
   active: boolean;
 };
 
 /** One squad on the Profile screen: invite, members, and the destructive actions. */
 export function SquadManager({ squad, members, youId, active }: Props) {
-  const [open, setOpen] = useState(active);
+  const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [name, setName] = useState(squad.name);
@@ -83,7 +83,7 @@ export function SquadManager({ squad, members, youId, active }: Props) {
             <ul className="flex flex-col gap-2">
               {members.map((m) => (
                 <li key={m.userId} className="flex items-center gap-3">
-                  <Avatar name={m.name} you={m.userId === youId} size={36} />
+                  <Avatar name={m.name} src={m.avatar} you={m.userId === youId} size={36} />
                   <span className="min-w-0 flex-1 truncate text-[15px]">
                     {m.userId === youId ? "You" : m.name}
                     {m.role === "owner" ? <span className="text-ink-soft"> · owner</span> : null}

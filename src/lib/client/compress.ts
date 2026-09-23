@@ -17,3 +17,15 @@ export async function compressPhoto(file: File): Promise<File> {
   });
   return new File([out], "photo.jpg", { type: "image/jpeg" });
 }
+
+/** A profile picture: longest side 512px, well under the 300 KB the server accepts. */
+export async function compressAvatar(file: File): Promise<File> {
+  const out = await imageCompression(file, {
+    maxSizeMB: 0.15,
+    maxWidthOrHeight: 512,
+    fileType: "image/jpeg",
+    initialQuality: 0.85,
+    useWebWorker: true,
+  });
+  return new File([out], "avatar.jpg", { type: "image/jpeg" });
+}
