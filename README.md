@@ -43,7 +43,7 @@ Create a project and put its **pooled** connection string in `DATABASE_URL`, the
 
 ### 3. Cloudflare R2
 
-1. Cloudflare dashboard → **R2** → create bucket `squad-photos`. Leave public access **off**.
+1. Cloudflare dashboard → **R2** → create bucket `squad-app`. Leave public access **off**.
 2. **R2 → Manage API tokens → Create token**: *Object Read & Write*, scoped to that bucket.
 3. Fill `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`.
 
