@@ -41,7 +41,19 @@ toggleReaction (add)        ─▶ after() ─▶ the check-in's owner
 - **The cron re-checks the IST weekday**, so a manual or mistimed call on another day sends nothing.
 - **Without VAPID keys push is off** and every send is a no-op.
 
-## 4. Extending it
+## 4. Testing it
+
+| What | How |
+| --- | --- |
+| Device, keys, service worker | Profile ▸ Notifications, switch on. A "Notifications are on 🔔" push arrives within seconds; if not, the toggle says so. |
+| Squad pings | With a second account in the same squad (another phone or browser profile), submit a check-in or react to one. The first account gets a push. |
+| Sunday reminders | Vercel ▸ Project ▸ Settings ▸ Cron Jobs lists both jobs; each run's log shows `{ slot, sent }`. `sent` counts devices, not people. |
+
+The cron sends nothing on any other day in IST, so pressing "Run" in Vercel on a weekday only
+proves the endpoint and secret work (`{ skipped: "not Sunday in IST" }`). A real reminder can only
+be checked on a Sunday — around 09:00 and 19:00 IST, within the hour on Hobby.
+
+## 5. Extending it
 
 Call `sendToUsers(userIds, { title, body, url, tag })` from a server action inside `after()`.
 Give it a `tag` so a repeat replaces the earlier notification instead of stacking. Recipients

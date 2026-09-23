@@ -105,7 +105,7 @@ export function NotificationToggle() {
           onClick={toggle}
           className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50", state === "on" ? "bg-brand" : "bg-line")}
         >
-          <span className={cn("absolute top-0.5 size-6 rounded-full bg-white shadow transition-transform", state === "on" ? "translate-x-[22px]" : "translate-x-0.5")} />
+          <span aria-hidden className={cn("absolute top-0.5 left-0 size-6 rounded-full bg-white shadow transition-transform motion-reduce:transition-none", state === "on" ? "translate-x-[22px]" : "translate-x-0.5")} />
         </button>
       ) : null}
     </div>
