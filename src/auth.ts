@@ -16,6 +16,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = profile?.email ?? token.email ?? "";
         const name = profile?.name ?? token.name ?? email.split("@")[0];
         const image = (profile?.picture as string | undefined) ?? token.picture ?? null;
+        // `name` is set only on first sign-in: after that it's yours to change on Profile.
         const [row] = await db()
           .insert(schema.users)
           .values({ googleSub: account.providerAccountId, email, name, image })

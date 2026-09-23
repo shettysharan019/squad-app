@@ -6,6 +6,7 @@ import { appContext } from "@/lib/squads/access";
 import { db, schema } from "@/lib/db";
 import { AppFrame, ScreenTitle } from "@/components/ui/layout";
 import { AvatarEditor } from "@/components/profile/avatar-editor";
+import { NameEditor } from "@/components/profile/name-editor";
 import { avatarUrl, myAvatarUrl } from "@/lib/avatars/queries";
 import { SquadManager } from "@/components/squads/squad-manager";
 import { SquadSwitcher } from "@/components/squads/squad-switcher";
@@ -40,7 +41,7 @@ export default async function ProfilePage() {
     <AppFrame>
       <ScreenTitle title="Profile" action={<SquadSwitcher squads={squads} activeId={active.id} />} />
       <AvatarEditor name={user.name} src={myAvatar}>
-        <p className="truncate text-lg font-semibold">{user.name}</p>
+        <NameEditor name={user.name} />
         <p className="truncate text-sm text-ink-soft">{user.email}</p>
       </AvatarEditor>
 
