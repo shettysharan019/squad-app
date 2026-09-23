@@ -1,0 +1,60 @@
+# Squad — Check-ins and photos
+
+The weekly check-in: up to three photos (front, side, back), an optional weight and note,
+posted to a squad for one week.
+
+> Related: [arch-squads-and-isolation.md](./arch-squads-and-isolation.md) (who can see it) ·
+> [arch-notifications.md](./arch-notifications.md) (who hears about it)
+
+---
+
+## 1. The shape
+
+```
+pick photo ─▶ compress on phone ─▶ POST /api/checkins/photos ─▶ R2 put ─▶ draft row + photo row
+  (each pose, as soon as it is picked)     (1600px JPEG, EXIF gone)
+
+tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─▶ push to the others
+                        └─▶ "Also share to" squads: copy objects + rows into each
+```
+
+## 2. Where the data lives
+
+| Concern | File |
+| --- | --- |
+| Week keys, editable window | `src/lib/dates.ts` (`weekKeyFor`, `EDITABLE_WEEKS`) |
+| Compression | `src/lib/client/compress.ts` |
+| Upload | `src/app/api/checkins/photos/route.ts`, `src/lib/checkins/write.ts` |
+| Save / delete / react | `src/lib/checkins/actions.ts` |
+| Feed, timeline, consistency | `src/lib/checkins/queries.ts` |
+| Serving a photo | `src/app/api/photos/[id]/route.ts`, `signedGetUrl` in `src/lib/storage/r2.ts` |
+| Screens | `src/components/checkin/`, `src/components/feed/`, `src/components/progress/` |
+
+## 3. How it behaves
+
+- **A week is keyed by the Sunday that ends it** (Mon–Sun). On a Wednesday the current check-in
+  is for the coming Sunday; on Monday, last week's is still one chip away. Only the current week
+  and the three before it can be created or edited.
+- **Photos upload the moment they are picked**, so a slow connection is spent while you type the
+  note. Until you save, the check-in is a draft that only you can see.
+- **Uploads go through the server, not presigned PUTs.** The bucket needs no CORS rule, and the
+  key is always chosen by the server inside your own prefix. The body limit is 4 MB (Vercel's is
+  4.5 MB); the phone sends about 1 MB.
+- **The server trusts the bytes, not the label.** `sniffImageType` accepts JPEG, PNG and WebP
+  magic bytes only.
+- **Location never leaves the phone.** Compression redraws the photo on a canvas, which drops
+  EXIF including GPS.
+- **JPEG, not WebP**, because older iOS Safari silently produces PNG when asked for WebP.
+- **Replacing a pose** writes the new row first and deletes the old object after, so a failure
+  leaves an orphaned object rather than a broken photo.
+- **Photos are served by redirect.** `/api/photos/<id>` checks membership, then 302s to a signed
+  R2 URL. The signature is floored to the hour so the browser can cache the image; it expires
+  within two hours, so a copied link stops working soon after.
+- **Consistency** is the share of weeks since you joined in which you submitted; the current week
+  counts only once you have checked in, so a Wednesday never lowers it.
+
+## 4. Extending it
+
+A new pose: add it to `photoPose` in the schema, generate a migration, and add it to `POSES` in
+`checkin-form.tsx`. A new field on the check-in: add the column, accept it in `saveInput`, and
+show it in `FeedCard` and `ProgressView`.
