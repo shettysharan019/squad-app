@@ -88,4 +88,4 @@ The concrete steps to add the next one of these.
 - [ ] Cross-links between related docs go both ways
 - [ ] Any new invariant is in `AGENTS.md`
 
-Then commit the docs with the code, following `commit-changes`.
+When Sharan asks for the commit, commit the docs with the code in it, following `commit-changes`.

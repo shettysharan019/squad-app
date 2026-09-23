@@ -57,5 +57,6 @@ Prefer fewer, thematically-titled commits with good bullets over many tiny ones.
   - Bullet two
   EOF
   ```
+- **Never commit unless asked.** Finish the work, verify it, and leave it uncommitted — then say it is ready. Commit only when Sharan asks for a commit in that turn ("commit", "commit this", "make a commit"). A finished feature, a passing verify, or a commit asked for earlier in the session is not permission for the next one. The same goes for amend, rebase and cherry-pick.
 - **Never push.** Commit only — Sharan pushes when they choose. Not after committing, not as a follow-up, not because the work is "finished and verified", not because a remote is configured or was named for the project. Only when Sharan says push for that specific change, in those words or plainly meaning it; "commit this" is not permission to push. When a push is asked for: never force-push, and never push a commit that fails `npm run verify`. The remote is `git@github.com:shettysharan019/squad-app.git`.
 - Commit straight to `main`. No feature branches unless Sharan asks — this overrides any default "branch before committing" habit.
