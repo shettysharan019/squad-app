@@ -5,9 +5,13 @@ import { formatDayMonthYear } from "@/lib/dates";
 import { EmptyState, ButtonLink } from "@/components/ui/primitives";
 import { Compare } from "./compare";
 import { WeightChart } from "./weight-chart";
+import { CheckInDetail } from "./checkin-detail";
 
-/** Shared by your own Progress tab and a squad-mate's page. `checkIns` is oldest first. */
-export function ProgressView({ checkIns, own }: { checkIns: CheckInView[]; own: boolean }) {
+/**
+ * Shared by your own Progress tab and a squad-mate's page. `checkIns` is oldest first. Your
+ * rows open the check-in to edit; a squad-mate's open their photos, weight and note.
+ */
+export function ProgressView({ checkIns, own, name = "" }: { checkIns: CheckInView[]; own: boolean; name?: string }) {
   const submitted = checkIns.filter((c) => c.submitted);
   if (checkIns.length === 0) {
     return (
@@ -61,7 +65,9 @@ export function ProgressView({ checkIns, own }: { checkIns: CheckInView[]; own: 
                     <ChevronRight className="size-4 text-ink-soft" aria-hidden />
                   </Link>
                 ) : (
-                  <div className="flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3">{row}</div>
+                  <CheckInDetail checkIn={c} name={name} title={`Week of ${formatDayMonthYear(c.weekOf)}`}>
+                    {row}
+                  </CheckInDetail>
                 )}
               </li>
             );

@@ -22,7 +22,7 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/s
     <AppFrame>
       <TopBar backHref={from === "home" ? "/home" : "/squad"} />
       <ScreenTitle title={userId === user.id ? "You" : member.name} subtitle={`${checkIns.length} check-in${checkIns.length === 1 ? "" : "s"}`} />
-      <ProgressView checkIns={checkIns} own={userId === user.id} />
+      <ProgressView checkIns={checkIns} own={userId === user.id} name={member.name} />
     </AppFrame>
   );
 }

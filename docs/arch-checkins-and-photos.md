@@ -54,6 +54,11 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
   photos, weight, note and reactions for that week. Only the owner can delete it; nobody else in
   the squad can. Copies shared to other squads are listed with a tick each and deleted too unless
   unticked. `deleteCheckIn` deletes the R2 objects before the rows, like every other delete.
+- **A squad-mate's history opens week by week.** On their page (from Home ▸ "Tap someone to see
+  their progress" or the feed), each check-in opens its photos, weight and note, and a photo opens
+  full screen in the same `PhotoViewer` the feed uses (`src/components/ui/photo-viewer.tsx`). It
+  shows only what the squad could already see: their submitted check-ins in this squad, served
+  through `/api/photos/<id>`. Your own rows open the check-in form instead, to edit.
 - **Consistency** is the share of weeks since you joined in which you submitted; the current week
   counts only once you have checked in, so a Wednesday never lowers it.
 
