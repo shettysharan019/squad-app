@@ -14,7 +14,7 @@ the working checklist.
 
 1. **Tokens, never hex.** `bg-canvas`, `text-ink`, `text-ink-soft`, `border-line`,
    `bg-mint`, `bg-brand`. Tokens live in `src/app/globals.css` under `@theme`. The only
-   hex outside it is the generated icon art in `scripts/generate-icons.ts`.
+   hex outside it is the logo artwork itself, `public/logo.svg`.
 2. **Primary actions are ink, not green.** Every full-width call to action (Get Started,
    Save Check-in, Start Workout on light) is `bg-ink text-white`. Green (`brand`) is the
    wordmark dot, the + button, ticks and small accents. Green text uses `brand-deep`.

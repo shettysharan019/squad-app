@@ -24,6 +24,7 @@ export default auth((req) => {
 });
 
 export const config = {
-  // Everything except static assets, the service worker, the manifest and icons.
-  matcher: ["/((?!_next/static|_next/image|sw.js|manifest.webmanifest|icons/|favicon.ico|apple-icon.png).*)"],
+  // Everything except static assets, the service worker, the manifest and image files — the
+  // logo and icons must load on the signed-out onboarding screen.
+  matcher: ["/((?!_next/static|_next/image|sw.js|manifest.webmanifest|icons/|.*\\.(?:svg|png|ico)$).*)"],
 };

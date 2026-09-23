@@ -24,10 +24,16 @@ Defined once in `src/app/globals.css` (`@theme`). Components use the names, neve
 | `brand` | `#3E9E5F` | Wordmark dot, + button, ticks, icon accents |
 | `brand-deep` | `#2B7445` | Green text (links, "checked in") |
 | `mint` | `#D9EFDD` | The "next check-in" card and positive highlights |
-| `sage` / `sage-soft` / `charcoal` | `#6F8F7A` / `#A9BCAA` / `#2B302D` | Illustration, "You" avatar |
+| `sage` / `sage-soft` / `charcoal` | `#466C5C` / `#AAB6A2` / `#22292A` | The logo's three figures; `sage` fills the "You" avatar |
 | `night` | `#1A1F1C` | Dark hero card (today's workout) |
 | `sky` | `#5B9FD6` | Sleep accent |
 | `danger` | `#B3261E` | Destructive actions and errors |
+
+## Logo
+
+`public/logo.svg` — three overlapping figures — is the only logo source. `SquadArt` renders it,
+`src/app/icon.svg` is a copy of it for the browser tab, and `npm run icons` renders the app icons,
+Apple touch icon and Android badge from it. Change the SVG, then run `npm run icons`.
 
 Radii: `--radius-card` 1.25rem (cards, tiles, photo slots), `--radius-control` 1rem
 (buttons, inputs, chips). Avatars are circles.

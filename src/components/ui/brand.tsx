@@ -9,16 +9,13 @@ export function Wordmark({ className }: { className?: string }) {
   );
 }
 
-/** The three-figure mark from onboarding; the same art as the app icon (`scripts/generate-icons.ts`). */
+/**
+ * The three-figure logo. `public/logo.svg` is the single source: this, the browser-tab icon
+ * and every app icon (`scripts/generate-icons.ts`) all come from it.
+ */
 export function SquadArt({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 100 86" className={className} aria-hidden>
-      <path d="M10 84 Q8 56 32 52 Q46 50 52 62 L52 84 Z" className="fill-sage" />
-      <path d="M90 84 Q92 56 68 52 Q54 50 48 62 L48 84 Z" className="fill-charcoal" />
-      <path d="M32 84 Q32 60 50 58 Q68 60 68 84 Z" className="fill-surface-2" />
-      <circle cx="30" cy="36" r="12" className="fill-sage" />
-      <circle cx="50" cy="31" r="12" className="fill-sage-soft" />
-      <circle cx="70" cy="36" r="12" className="fill-charcoal" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- a static SVG; next/image adds nothing
+    <img src="/logo.svg" alt="" width={1390} height={850} className={cn("h-auto", className)} />
   );
 }
