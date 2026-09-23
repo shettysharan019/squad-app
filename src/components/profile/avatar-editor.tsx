@@ -6,6 +6,7 @@ import { Camera } from "lucide-react";
 import { compressAvatar } from "@/lib/client/compress";
 import { Avatar } from "@/components/ui/avatar";
 import { ErrorText } from "@/components/ui/primitives";
+import { ImageEditor } from "@/components/ui/image-editor";
 
 /** Your picture on the Profile screen: tap it to choose a new one. The squad sees it next to your name. */
 export function AvatarEditor({ name, src, children }: { name: string; src: string | null; children: ReactNode }) {
@@ -13,6 +14,7 @@ export function AvatarEditor({ name, src, children }: { name: string; src: strin
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [editing, setEditing] = useState<File | null>(null);
 
   const send = (init: RequestInit) =>
     start(async () => {
@@ -73,10 +75,24 @@ export function AvatarEditor({ name, src, children }: { name: string; src: strin
         tabIndex={-1}
         aria-hidden
         onChange={(e) => {
-          void pick(e.target.files?.[0]);
+          const file = e.target.files?.[0];
           e.target.value = "";
+          if (file) setEditing(file);
         }}
       />
+      {editing ? (
+        <ImageEditor
+          file={editing}
+          aspect={1}
+          round
+          maxSide={1024}
+          onCancel={() => setEditing(null)}
+          onDone={(edited) => {
+            setEditing(null);
+            void pick(edited);
+          }}
+        />
+      ) : null}
       <div className="mt-2">
         <ErrorText>{error}</ErrorText>
       </div>

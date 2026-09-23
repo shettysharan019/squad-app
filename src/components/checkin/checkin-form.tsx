@@ -13,6 +13,7 @@ import { TopBar } from "@/components/ui/layout";
 import { WeekChips } from "@/components/ui/segmented";
 import { Button, ErrorText, Field, inputClass } from "@/components/ui/primitives";
 import { ConfirmSheet } from "@/components/ui/confirm-sheet";
+import { ImageEditor } from "@/components/ui/image-editor";
 import { Silhouette } from "./silhouette";
 
 const POSES: { pose: Pose; label: string }[] = [
@@ -308,6 +309,7 @@ function PhotoSlot({
   onClear: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const [editing, setEditing] = useState<File | null>(null);
   const image = slot.state === "done" ? slot.url : slot.state === "empty" ? null : slot.preview;
 
   return (
@@ -357,10 +359,22 @@ function PhotoSlot({
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
-            if (file) onPick(file, URL.createObjectURL(file));
+            if (file) setEditing(file);
           }}
         />
       </div>
+      {editing ? (
+        <ImageEditor
+          file={editing}
+          aspect={3 / 4}
+          maxSide={2000}
+          onCancel={() => setEditing(null)}
+          onDone={(edited) => {
+            setEditing(null);
+            onPick(edited, URL.createObjectURL(edited));
+          }}
+        />
+      ) : null}
       <span className="text-[13px] text-ink-soft">{label}</span>
       {slot.state === "error" ? <span className="text-center text-xs text-danger">{slot.message}</span> : null}
     </div>

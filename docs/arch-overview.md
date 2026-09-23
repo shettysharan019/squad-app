@@ -57,6 +57,7 @@ Android, with no app store.
 | `src/lib/squads/requests.ts` | Join requests: the owner's queue, and the squads you are waiting on |
 | `src/lib/checkins/` | Queries (`queries.ts`), writes (`write.ts`), actions (`actions.ts`) |
 | `src/lib/avatars/` | Profile pictures: read access check, set, remove |
+| `src/lib/client/` | On-phone photo work before upload: editing (crop, turn, emoji) and compression |
 | `src/lib/storage/` | R2 client, key layout, image sniffing |
 | `src/lib/push/` | Sending and subscription actions |
 | `src/lib/local/` | IndexedDB schema, starter plan |

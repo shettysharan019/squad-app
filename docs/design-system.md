@@ -68,6 +68,7 @@ All in `src/components/ui/`.
 | `StatTile` | `surface-2` tile, coloured icon, big value, caption. Rail scrolls horizontally with the next tile clipped. |
 | `Sheet` | Bottom sheet over a dim backdrop; used for the + menu, squad switcher and daily log. |
 | `ConfirmSheet` | A `Sheet` that asks before anything irreversible: what goes, what stays, then a full-width confirm and a Cancel. Destructive confirms are `bg-danger` (the one filled red button); actions that delete things for other people add `typeToConfirm`. Never `window.confirm`. |
+| `ImageEditor` | Full-screen `ink` editor opened after picking a photo: Cancel / title / Done bar, the crop frame with the rest dimmed, a zoom (or emoji size) slider, and Rotate · Emoji · Reset tools with icon over label. Selected emoji show a dashed white outline, not only a colour. |
 | `TopBar` | Back chevron left, optional text action right ("Save"). |
 | `ScreenTitle` | Screen heading and `ink-soft` subtitle, with an optional `action` top right. On Home, Progress, Squad and Profile that action is the squad switcher, so it sits in the same corner everywhere. |
 | `EmptyState` | Icon, one sentence, one action. |

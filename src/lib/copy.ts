@@ -21,6 +21,12 @@ export const copy = {
     delete: "Delete this check-in",
     deleteBody: "Your photos, weight, note and any reactions for this week are deleted. Wrong week? Pick the right one above and check in again.",
   },
+  editor: {
+    title: "Edit photo",
+    hint: "Drag and pinch to frame it. Cover anything you'd rather keep to yourself with an emoji.",
+    stickerHint: "Drag the emoji to move it, pinch or use the slider to resize.",
+    unreadable: "That file isn't a photo we can read. Try another one.",
+  },
   requests: {
     ownerHint: "Only people you let in can see the squad's photos.",
     approveBody: "Once in, they see every check-in and photo in the squad, past weeks included. You can remove them later from Profile.",

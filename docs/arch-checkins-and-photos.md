@@ -11,8 +11,9 @@ posted to a squad for one week.
 ## 1. The shape
 
 ```
-pick photo ─▶ compress on phone ─▶ POST /api/checkins/photos ─▶ R2 put ─▶ draft row + photo row
-  (each pose, as soon as it is picked)     (1600px JPEG, EXIF gone)
+pick photo ─▶ edit on phone ─▶ compress on phone ─▶ POST /api/checkins/photos ─▶ R2 put ─▶ draft row + photo row
+  (each pose)   (crop 3:4, turn,  (1600px JPEG, EXIF gone)
+                 emoji burned in)
 
 tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─▶ push to the others
                         └─▶ "Also share to" squads: copy objects + rows into each
@@ -23,6 +24,7 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
 | Concern | File |
 | --- | --- |
 | Week keys, editable window | `src/lib/dates.ts` (`weekKeyFor`, `EDITABLE_WEEKS`) |
+| Editing (crop, zoom, turn, emoji) | `src/components/ui/image-editor.tsx`, `src/lib/client/edit-image.ts` |
 | Compression | `src/lib/client/compress.ts` |
 | Upload | `src/app/api/checkins/photos/route.ts`, `src/lib/checkins/write.ts` |
 | Save / delete / react | `src/lib/checkins/actions.ts` |
@@ -42,6 +44,14 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
   4.5 MB); the phone sends about 1 MB.
 - **The server trusts the bytes, not the label.** `sniffImageType` accepts JPEG, PNG and WebP
   magic bytes only.
+- **Every picked photo opens in the editor first** (`ImageEditor`): drag and pinch to crop and
+  zoom, turn it a quarter at a time, and drop emoji over anything — usually a face — you would
+  rather the squad not see. Check-in photos crop to 3:4, so the three poses line up in Compare;
+  profile pictures crop to a square behind a round guide. "Done" with no changes still crops.
+- **An emoji cover is permanent, not a layer.** `renderEdit` draws the photo and the emoji into
+  one canvas on the phone and uploads only that JPEG, so the uncovered original never reaches the
+  server, R2 or anyone in the squad. Nothing can lift the emoji off later; to change it, pick the
+  photo again. The unedited file stays in the phone's own gallery only.
 - **Location never leaves the phone.** Compression redraws the photo on a canvas, which drops
   EXIF including GPS.
 - **JPEG, not WebP**, because older iOS Safari silently produces PNG when asked for WebP.
