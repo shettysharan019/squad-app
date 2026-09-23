@@ -51,7 +51,8 @@ Android, with no app store.
 | `src/app/welcome`, `src/app/join/[code]` | Create / join a squad; invite links |
 | `src/app/api/` | Auth, photo upload, photo read, profile pictures, Sunday cron |
 | `src/lib/squads/access.ts` | **The gate**: `SquadScope`, `appContext`, `requireScope` |
-| `src/lib/squads/actions.ts` | Create, join, switch, leave, remove, delete, rename, new code |
+| `src/lib/squads/actions.ts` | Create, ask to join, let in / decline, switch, leave, remove, delete, rename, new code |
+| `src/lib/squads/requests.ts` | Join requests: the owner's queue, and the squads you are waiting on |
 | `src/lib/checkins/` | Queries (`queries.ts`), writes (`write.ts`), actions (`actions.ts`) |
 | `src/lib/avatars/` | Profile pictures: read access check, set, remove |
 | `src/lib/storage/` | R2 client, key layout, image sniffing |

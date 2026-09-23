@@ -16,6 +16,8 @@ Vercel Cron ─▶ /api/cron/sunday?slot=morning  (Sun 09:00 IST) ─▶ everyon
             └▶ /api/cron/sunday?slot=evening  (Sun 19:00 IST) ─▶ per squad, members not yet checked in
 saveCheckIn (first submit)  ─▶ after() ─▶ the rest of that squad
 toggleReaction (add)        ─▶ after() ─▶ the check-in's owner
+joinSquad (new request)     ─▶ after() ─▶ the squad's owner
+approveJoinRequest          ─▶ after() ─▶ the person let in
                                    ▼
                          public/sw.js shows it; a tap opens the linked screen
 ```
@@ -57,4 +59,5 @@ be checked on a Sunday — around 09:00 and 19:00 IST, within the hour on Hobby.
 
 Call `sendToUsers(userIds, { title, body, url, tag })` from a server action inside `after()`.
 Give it a `tag` so a repeat replaces the earlier notification instead of stacking. Recipients
-must come from a `SquadScope`-checked query.
+must come from a `SquadScope`-checked query. The one exception is a join request, which pings
+the squad's owner on behalf of someone who is not yet a member; it carries only their first name.

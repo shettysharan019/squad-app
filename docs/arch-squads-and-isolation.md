@@ -11,6 +11,7 @@ by the type system, by the schema, and by the storage layout.
 ## 1. The shape
 
 ```
+users ──< join_requests >── squads        (asked, not yet let in — grants nothing)
 users ──< squad_members >── squads
               │  (squad_id, user_id)  ◀── composite FK, ON DELETE CASCADE
               ▼
@@ -30,6 +31,7 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
 | Schema | `src/lib/db/schema.ts` | Composite FKs make a cross-squad row impossible to insert |
 | Storage | `src/lib/storage/keys.ts` | One prefix per squad and member; no object is shared by two squads |
 | Read | `src/app/api/photos/[id]/route.ts` | Photo is served only if the viewer's own membership row joins |
+| Entry | `src/lib/squads/actions.ts` (`joinSquad`, `approveJoinRequest`) | A code only creates a request; only the owner creates a membership |
 | Proof | `scripts/verify-isolation.ts` | Tries each cross-squad insert against the real DB and expects refusal |
 
 ## 3. How it behaves
@@ -63,8 +65,19 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
   it outright, and the confirmation says so and asks for the squad's name.
 - **Deleting for everyone is a separate, typed confirmation.** "Delete squad for everyone" asks for
   the squad's name and points to Leave as the gentler option.
-- **Invite codes** are 8 characters without 0/O/1/I/L. Anyone with the code can see the squad's
-  name and size on `/join/<code>` and join. "New code" invalidates the old one.
+- **Invite codes** are 8 characters without 0/O/1/I/L. "New code" invalidates the old one.
+- **A code lets you ask, not join.** Anyone with the code sees the squad's name and size on
+  `/join/<code>` and can ask to join; that writes a `join_requests` row and nothing else — no
+  membership, so no `SquadScope` and no photos. Before this, a forwarded link let a stranger
+  straight in to every body photo the squad had posted.
+- **Only the owner lets people in.** Home shows the owner every request across the squads they
+  own, with the person's name and email (names are easy to copy; emails are not). "Let in" asks
+  first, since the new member sees past weeks too, then swaps the request for a membership in one
+  transaction. "Decline" deletes the request quietly; the person can ask again while the code
+  works, so a new code is the way to stop someone for good. The owner is whoever holds the
+  role now — if the creator hands the squad over on leaving, the new owner gets the queue.
+- **The person asking** sees "Request sent" on the invite page and "Waiting to get in" on
+  `/welcome`, and can cancel. Requests go with the squad or the account (`ON DELETE CASCADE`).
 
 ## 4. Who can see what
 
@@ -74,6 +87,7 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
 | Draft check-in (photos added, not yet saved) | Only you |
 | Reactions | Members of that squad |
 | Squad name and member count | Anyone holding the invite code |
+| Your name and email, while you wait | The owner of the squad you asked to join |
 | Profile picture | You, and anyone you share at least one squad with |
 | Workouts, sleep, nutrition | Nobody but your phone ([arch-local-data.md](./arch-local-data.md)) |
 

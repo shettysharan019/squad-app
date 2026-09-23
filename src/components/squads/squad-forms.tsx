@@ -37,7 +37,7 @@ export function JoinSquadForm({ defaultCode }: { defaultCode?: string }) {
       </Field>
       <ErrorText>{state && !state.ok ? state.error : null}</ErrorText>
       <Button type="submit" variant="secondary" pending={pending} className="w-full">
-        Join squad
+        Ask to join
       </Button>
     </form>
   );

@@ -41,6 +41,10 @@ async function main() {
 
     await mustFail("check-in in a squad you're not in", "insert into check_ins (squad_id, user_id, week_of) values ($1,$2,'2026-09-27')", [sB, u1]);
 
+    // Asking to join grants nothing until the owner says yes.
+    await q("insert into join_requests (squad_id, user_id) values ($1,$2)", [sB, u1]);
+    await mustFail("check-in from someone who has only asked to join", "insert into check_ins (squad_id, user_id, week_of) values ($1,$2,'2026-09-27')", [sB, u1]);
+
     const cA = (await one("insert into check_ins (squad_id, user_id, week_of) values ($1,$2,'2026-09-27') returning id", [sA, u2])).id;
     const cB = (await one("insert into check_ins (squad_id, user_id, week_of) values ($1,$2,'2026-09-27') returning id", [sB, u2])).id;
 

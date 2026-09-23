@@ -83,6 +83,25 @@ export const squadMembers = pgTable(
   (t) => [primaryKey({ columns: [t.squadId, t.userId] }), index("squad_members_user_idx").on(t.userId)],
 );
 
+/**
+ * Someone holding the invite code who has asked to join. It grants nothing: no membership row,
+ * so no `SquadScope` and no squad data. Only the squad's owner can turn it into a membership.
+ * Deliberately not tied to `squad_members` — the person asking is not a member yet.
+ */
+export const joinRequests = pgTable(
+  "join_requests",
+  {
+    squadId: uuid("squad_id")
+      .notNull()
+      .references(() => squads.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.squadId, t.userId] }), index("join_requests_user_idx").on(t.userId)],
+);
+
 export const checkIns = pgTable(
   "check_ins",
   {

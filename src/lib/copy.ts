@@ -21,9 +21,16 @@ export const copy = {
     delete: "Delete this check-in",
     deleteBody: "Your photos, weight, note and any reactions for this week are deleted. Wrong week? Pick the right one above and check in again.",
   },
+  requests: {
+    ownerHint: "Only people you let in can see the squad's photos.",
+    approveBody: "Once in, they see every check-in and photo in the squad, past weeks included. You can remove them later from Profile.",
+    sent: "Request sent",
+    sentBody: "The squad's owner has to let you in. With notifications on, you'll hear the moment they do.",
+    gate: "The owner lets people in, so nobody sees your photos without their say.",
+  },
   welcome: {
     title: "Find your squad",
-    body: "Start a squad and invite your friends, or join one with an invite code.",
+    body: "Start a squad and invite your friends, or ask to join one with an invite code.",
   },
   invite: (squad: string, code: string, url: string) =>
     `Join my squad "${squad}" on squad. — weekly check-ins, every Sunday.\n${url}\nCode: ${code}`,

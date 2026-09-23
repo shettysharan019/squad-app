@@ -63,6 +63,7 @@ Import the repo, add every variable from `.env.example` (plus a random `CRON_SEC
 ## Sharing it with friends
 
 Send them the Vercel URL, or create a squad and tap **Invite friends** to share a join link.
+The link only lets them ask: you let each person in from Home, so a forwarded link lets nobody in.
 
 - **iPhone**: open in **Safari** → Share → **Add to Home Screen**. Open it from the Home Screen,
   then turn on notifications in Profile (iOS 16.4+).

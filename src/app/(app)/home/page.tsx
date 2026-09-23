@@ -13,6 +13,8 @@ import { SectionHeader } from "@/components/ui/primitives";
 import { SquadSwitcher } from "@/components/squads/squad-switcher";
 import { InviteAvatar } from "@/components/squads/invite-button";
 import { SquadProgress } from "@/components/progress/squad-progress";
+import { JoinRequests } from "@/components/squads/join-requests";
+import { requestsForOwner } from "@/lib/squads/requests";
 
 export default async function Home() {
   const { user, squads, active, scope } = await appContext();
@@ -20,11 +22,12 @@ export default async function Home() {
   const today = todayIST(now);
   const week = weekKeyFor(today);
 
-  const [members, submitted, squad, progress] = await Promise.all([
+  const [members, submitted, squad, progress, requests] = await Promise.all([
     listMembers(scope),
     submittedUserIds(scope, week),
     db().query.squads.findFirst({ where: eq(schema.squads.id, scope.squadId) }),
     squadProgress(scope),
+    requestsForOwner(user.id),
   ]);
   const me = members.find((m) => m.userId === user.id);
 
@@ -67,6 +70,8 @@ export default async function Home() {
           </span>
         </div>
       </Link>
+
+      <JoinRequests requests={requests} showSquad={squads.length > 1} />
 
       <section className="mt-8">
         <SectionHeader title={squads.length > 1 ? active.name : "Your Squad"} action={{ label: "See all", href: "/squad" }} />
