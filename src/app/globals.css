@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "@fontsource-variable/google-sans-flex";
+
+/* Tokens — see docs/design-system.md. Components use these names, never raw values. */
+@theme {
+  --color-canvas: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-surface-2: #eff0ec;
+  --color-line: #e4e5e1;
+  --color-ink: #121413;
+  --color-ink-soft: #5e6360;
+  --color-muted: #9ca19d;
+  --color-brand: #3e9e5f;
+  --color-brand-deep: #2b7445;
+  --color-mint: #d9efdd;
+  --color-sage: #6f8f7a;
+  --color-sage-soft: #a9bcaa;
+  --color-charcoal: #2b302d;
+  --color-night: #1a1f1c;
+  --color-sky: #5b9fd6;
+  --color-danger: #b3261e;
+
+  --font-sans: "Google Sans Flex Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+  --radius-control: 1rem;
+
+  --animate-sheet-in: sheet-in 200ms ease-out;
+  --animate-fade-in: fade-in 150ms ease-out;
+
+  @keyframes sheet-in {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+html {
+  background: var(--color-canvas);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* clip, never hidden: hidden makes body a scroll container and breaks sticky. */
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+
+/* Rails scroll sideways without a visible bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pt-safe { padding-top: max(env(safe-area-inset-top), 0.75rem); }
+.pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
