@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { appContext } from "@/lib/squads/access";
 import { listMembers, squadProgress, submittedUserIds } from "@/lib/checkins/queries";
 import { db, schema } from "@/lib/db";
-import { daysBetween, formatFullDay, greetingFor, hourIST, todayIST, weekKeyFor } from "@/lib/dates";
+import { comingSunday, daysBetween, formatFullDay, greetingFor, hourIST, todayIST, weekKeyFor } from "@/lib/dates";
 import { copy } from "@/lib/copy";
 import { AppFrame } from "@/components/ui/layout";
 import { Wordmark } from "@/components/ui/brand";
@@ -31,8 +31,10 @@ export default async function Home() {
   ]);
   const me = members.find((m) => m.userId === user.id);
 
-  const checkedIn = submitted.has(user.id);
-  const daysLeft = daysBetween(today, week);
+  // The card counts down to the coming Sunday; it reads "Done" only on a Sunday you've checked in.
+  const next = comingSunday(today);
+  const daysLeft = daysBetween(today, next);
+  const checkedIn = daysLeft === 0 && submitted.has(user.id);
   const others = members.filter((m) => m.userId !== user.id);
 
   return (
@@ -54,7 +56,7 @@ export default async function Home() {
       <Link href="/checkin" className="mt-6 block rounded-[var(--radius-card)] bg-mint p-5">
         <div className="flex items-center justify-between text-[15px]">
           <span>{checkedIn ? "This week" : "Next Check-in"}</span>
-          <span className="font-semibold">{formatFullDay(week)}</span>
+          <span className="font-semibold">{formatFullDay(next)}</span>
         </div>
         <div className="mt-2 flex items-end justify-between gap-4">
           <div>

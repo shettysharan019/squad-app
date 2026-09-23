@@ -1,9 +1,9 @@
 /**
  * Every date in Squad is a calendar date in IST, carried as a `YYYY-MM-DD` string.
  *
- * A check-in week is keyed by the Sunday that ENDS a Monday–Sunday training week. So on a
- * Wednesday the current key is the coming Sunday, and on Monday morning last week's key is
- * still one chip away for anyone who forgot.
+ * A check-in week is keyed by its check-in Sunday: the most recent Sunday, today included. A
+ * Sunday only becomes a key once it has arrived, so on a Wednesday the current key is the
+ * Sunday just gone, and posting mid-week files under it. The coming Sunday is only a countdown.
  *
  * Calendar strings are parsed and formatted as UTC on purpose: a date that never passes
  * through the viewer's zone cannot land on the wrong day either side of midnight.
@@ -54,8 +54,13 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((toUTC(to).getTime() - toUTC(from).getTime()) / DAY_MS);
 }
 
-/** The Sunday that ends the Monday–Sunday week containing `date`. */
+/** The check-in week `date` falls in: the most recent Sunday, `date` itself on a Sunday. */
 export function weekKeyFor(date: string): string {
+  return addDays(date, -weekday(date));
+}
+
+/** The next check-in day: `date` itself on a Sunday, else the coming one. Also ends the training week. */
+export function comingSunday(date: string): string {
   return addDays(date, (7 - weekday(date)) % 7);
 }
 
@@ -69,9 +74,9 @@ export function recentWeekKeys(today: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => addDays(current, -7 * i));
 }
 
-/** Monday…Sunday dates of a week key. */
-export function weekDates(weekKey: string): string[] {
-  return Array.from({ length: 7 }, (_, i) => addDays(weekKey, i - 6));
+/** Monday…Sunday dates of the training week that ends on `sunday`. */
+export function weekDates(sunday: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(sunday, i - 6));
 }
 
 /**

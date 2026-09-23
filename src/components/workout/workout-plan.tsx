@@ -5,7 +5,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { Check, CircleCheck, Clock, Dumbbell, EllipsisVertical, Hash, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useLocalDb } from "@/lib/local/provider";
 import { newId, type Exercise, type Template } from "@/lib/local/db";
-import { formatWeekday, todayIST, weekday, weekDates, weekKeyFor } from "@/lib/dates";
+import { comingSunday, formatWeekday, todayIST, weekday, weekDates } from "@/lib/dates";
 import { cn } from "@/lib/cn";
 import { SegmentedTabs } from "@/components/ui/segmented";
 import { Button, EmptyState, Field, inputClass } from "@/components/ui/primitives";
@@ -256,7 +256,7 @@ function ExerciseForm({ exercise, onSave }: { exercise: Exercise; onSave: (e: Ex
 function ThisWeek() {
   const db = useLocalDb();
   const today = useToday();
-  const dates = weekDates(weekKeyFor(today));
+  const dates = weekDates(comingSunday(today));
   const data = useLiveQuery(async () => {
     const [schedule, templates, sessions] = await Promise.all([
       db.schedule.toArray(),

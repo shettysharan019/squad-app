@@ -34,9 +34,15 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
 
 ## 3. How it behaves
 
-- **A week is keyed by the Sunday that ends it** (Mon–Sun). On a Wednesday the current check-in
-  is for the coming Sunday; on Monday, last week's is still one chip away. Only the current week
-  and the three before it can be created or edited.
+- **A week is keyed by its check-in Sunday, and a Sunday is only shown once it has arrived.**
+  `weekKeyFor` returns the most recent Sunday, today included: on Wednesday 23 Sep the current
+  week is Sun 20 Sep, and a check-in posted that day files under it. Sun 27 Sep appears in the
+  week chips, the feed and the check-in form only from 27 Sep. The coming Sunday exists only as
+  Home's countdown (`comingSunday`), which is also the end of the Mon–Sun workout week. Only the
+  current week and the three before it can be created or edited.
+- **The Squad feed swipes through weeks.** Swipe left for the Sunday before, right to come back,
+  across the eight week chips (`WeekSwipe` in `src/components/feed/week-picker.tsx`). Swipes that
+  start on the chips or inside the photo viewer are left to them.
 - **Photos upload the moment they are picked**, so a slow connection is spent while you type the
   note. Until you save, the check-in is a draft that only you can see.
 - **Uploads go through the server, not presigned PUTs.** The bucket needs no CORS rule, and the
