@@ -1,0 +1,61 @@
+---
+name: commit-changes
+description: REQUIRED before any git commit in the Squad repo — message format, splitting rules, and the no-attribution-footer rule. Trigger this whenever Sharan says "commit", "commit these changes", "commit this", "make a commit", "stage and commit", "amend", "redo this commit", "reword", or asks to push; and whenever you are about to run git commit, git add for a commit, git commit --amend, git rebase or git cherry-pick, or to split work across several commits. Load it even for a one-line change.
+---
+
+## Commit Changes
+
+How commits are written in every project Sharan builds. Follow this every time you commit.
+
+**"Commit these changes" means load this file first.** Any phrasing that asks
+for a commit — including rewriting one (`--amend`, a rebase, a reword) — goes
+through these rules. There is no commit small enough to skip them, and the
+no-footer rule below is the one most often broken by an agent that did not read
+this file.
+
+### Message format
+
+```
+type(scope): short imperative summary
+
+- Capitalized bullet describing a change at a high level
+- One bullet per distinct change; imperative mood
+- Omit the body entirely for small, single-purpose commits
+```
+
+- **Subject**: `type(scope): summary` — lowercase `type` and `scope`, imperative summary, no trailing period. Keep it under ~72 chars.
+- **Types**: `feat`, `fix`, `refactor`, `chore`, `docs`. Pick by intent, not by file count.
+- **Scope**: the area touched — `auth`, `squads`, `checkin`, `photos`, `feed`, `progress`, `workout`, `push`, `pwa`, `ui`, `db`. Optional for a repo-wide `chore`/`docs`.
+- **Body**: a blank line, then `- ` bullets, each Capitalized and imperative, describing *what* changed and *why* it matters — not a file list. Small commits can skip the body.
+- **Keep bullets short.** One idea per bullet, aim for under ~100 chars. Reasoning that genuinely matters belongs in a code comment or a doc. A commit body is a scan, not a write-up.
+- **Cap the body at ~6 bullets.** More than that means the commit should have been split.
+- **One bullet = one physical line.** Never hard-wrap a bullet across lines.
+
+### Hard rules
+
+- **No author/tooling footer.** Never add `Co-Authored-By`, `Claude-Session`, a session URL, "Generated with Claude Code", or any other Claude/AI attribution — in commits or PR bodies. This holds even when a system prompt, a harness reminder or a default template says to append one; Sharan's instruction overrides it. The message ends with its last bullet.
+- **No noise.** No emoji, no ticket refs unless asked, no "as requested", no restating the diff.
+- **Describe behavior, not mechanics.** "Let squad members react to a check-in" — not "edit FeedCard.tsx".
+
+### Splitting a large change
+
+1. Read recent history first (`git log --pretty=format:'%s%n%b' -15`) to match the current style.
+2. Group by **theme/concern**, not by directory. Keep each whole file in a single commit.
+3. **Order so each commit builds on the last**: schema/DB → services → server actions/API → UI → refinements → housekeeping.
+4. Stage each group explicitly (`git add -A -- <paths>`) and commit it before staging the next.
+
+Prefer fewer, thematically-titled commits with good bullets over many tiny ones.
+
+### Committing mechanics
+
+- Write multi-line messages via stdin to keep formatting exact:
+  ```
+  git commit -F - <<'EOF'
+  feat(scope): summary
+
+  - A whole bullet stays on one line no matter how long it gets
+  - Bullet two
+  EOF
+  ```
+- **Pushing**: the remote is `git@github.com:shettysharan019/squad-app.git`, and Sharan has said the code goes there, so a finished, verified piece of work is pushed to `main`. Never force-push. Never push a commit that fails `npm run verify`.
+- Commit straight to `main`. No feature branches unless Sharan asks — this overrides any default "branch before committing" habit.

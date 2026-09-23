@@ -1,0 +1,83 @@
+# Squad — Design system
+
+Clean, minimal, phone-first. Off-white canvas, near-black type and buttons, one soft mint
+card for what matters now, and a single green used sparingly as the accent.
+
+> Source of truth: [`design-assets/mockup.png`](../design-assets/mockup.png).
+> Working checklist: `.claude/skills/design-consistency/SKILL.md`.
+
+---
+
+## 1. Tokens
+
+Defined once in `src/app/globals.css` (`@theme`). Components use the names, never the values.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `canvas` | `#F6F6F3` | Page background |
+| `surface` | `#FFFFFF` | Cards, inputs, list rows |
+| `surface-2` | `#EFF0EC` | Chips, photo slots, stat tiles, unselected tabs |
+| `line` | `#E4E5E1` | Hairline borders |
+| `ink` | `#121413` | Headings, body, **every primary button** |
+| `ink-soft` | `#5E6360` | Secondary text, captions, labels (5.6:1 on canvas) |
+| `muted` | `#9CA19D` | Placeholders and decoration only — **never text** |
+| `brand` | `#3E9E5F` | Wordmark dot, + button, ticks, icon accents |
+| `brand-deep` | `#2B7445` | Green text (links, "checked in") |
+| `mint` | `#D9EFDD` | The "next check-in" card and positive highlights |
+| `sage` / `sage-soft` / `charcoal` | `#6F8F7A` / `#A9BCAA` / `#2B302D` | Illustration, "You" avatar |
+| `night` | `#1A1F1C` | Dark hero card (today's workout) |
+| `sky` | `#5B9FD6` | Sleep accent |
+| `danger` | `#B3261E` | Destructive actions and errors |
+
+Radii: `--radius-card` 1.25rem (cards, tiles, photo slots), `--radius-control` 1rem
+(buttons, inputs, chips). Avatars are circles.
+
+## 2. Type
+
+One family: **Google Sans Flex** (`@fontsource-variable/google-sans-flex`), which carries the
+mockup's geometric, friendly letterforms.
+
+| Role | Size / weight | Example |
+| --- | --- | --- |
+| Wordmark | 34px / 700, tight tracking, green dot | squad. |
+| Display | 28px / 700, leading 1.15 | Good morning, Sharan |
+| Screen title | 28px / 700 | Weekly Check-in |
+| Section | 17px / 600 | Your Squad |
+| Body | 15px / 400 | Keep showing up |
+| Caption | 12–13px / 400 `ink-soft` | Workouts |
+| Big number | 34px / 700 `tabular-nums` | 5 days |
+
+## 3. Components
+
+All in `src/components/ui/`.
+
+| Component | Pattern from the mockup |
+| --- | --- |
+| `Button` | `primary` = full-width ink pill 56px tall, white label, optional trailing arrow. `secondary` = white with line border. `ghost` = text only. |
+| `IconButton` | 40px circle, transparent; requires `label` (becomes `aria-label`). |
+| `Card` | `surface`, `--radius-card`, no shadow, 1px `line` border only on list rows. |
+| `Avatar` | Initials in a 52px circle; `surface-2` for friends, `sage` for "You"; tick badge when checked in. |
+| `SegmentedTabs` | Pill track in `surface-2`; active tab is an `ink` pill with white text. Also the week chips. |
+| `SectionHeader` | Section title left, `ink-soft` action ("See all", "This week ›") right. |
+| `StatTile` | `surface-2` tile, coloured icon, big value, caption. Rail scrolls horizontally with the next tile clipped. |
+| `Sheet` | Bottom sheet over a dim backdrop; used for the + menu, squad switcher and daily log. |
+| `TopBar` | Back chevron left, optional text action right ("Save"). |
+| `EmptyState` | Icon, one sentence, one action. |
+
+## 4. Layout
+
+- Every screen sits in `AppFrame`: `max-w-md`, centred, 24px side padding, safe-area aware.
+- `(app)` screens end above a fixed bottom nav (Home, Progress, **+**, Squad, Profile). The
+  + is a 56px green circle; the active tab shows a filled icon, bold label and `aria-current`.
+- `(flow)` screens (check-in, workout, compare) have a `TopBar` and a sticky bottom CTA.
+- Design at 360px first. Tiles and avatars become horizontal rails; nothing else scrolls sideways.
+
+## 5. Motion
+
+Short and quiet: 150–200ms fades and slides for sheets and tab changes. Everything is
+disabled under `prefers-reduced-motion`.
+
+## 6. Voice
+
+Short, warm, gym-buddy direct — see the mockup copy. Never shame a missed week. Errors say
+what to do next: "That photo didn't upload. Check your connection and tap it again."
