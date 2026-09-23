@@ -11,6 +11,7 @@ import { ButtonLink, EmptyState } from "@/components/ui/primitives";
 import { FeedCard } from "@/components/feed/feed-card";
 import { FeedWeekPicker } from "@/components/feed/week-picker";
 import { InviteButton } from "@/components/squads/invite-button";
+import { SquadSwitcher } from "@/components/squads/squad-switcher";
 
 export default async function SquadPage({ searchParams }: PageProps<"/squad">) {
   const params = await searchParams;
@@ -35,7 +36,11 @@ export default async function SquadPage({ searchParams }: PageProps<"/squad">) {
 
   return (
     <AppFrame>
-      <ScreenTitle title={squad.name} subtitle={`${members.length} ${members.length === 1 ? "member" : "members"} · check-ins every Sunday`} />
+      <ScreenTitle
+        title={squad.name}
+        subtitle={`${members.length} ${members.length === 1 ? "member" : "members"} · check-ins every Sunday`}
+        action={<SquadSwitcher squads={ctx.squads} activeId={scope.squadId} />}
+      />
 
       {params.welcome ? (
         <div className="mb-6 rounded-[var(--radius-card)] bg-mint p-5">

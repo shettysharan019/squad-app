@@ -24,11 +24,14 @@ export function TopBar({ backHref, action }: { backHref: string; action?: ReactN
   );
 }
 
-export function ScreenTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+export function ScreenTitle({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
-    <header className="mt-3 mb-6">
-      <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
-      {subtitle ? <p className="mt-1.5 text-[15px] text-ink-soft">{subtitle}</p> : null}
+    <header className="mt-3 mb-6 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
+        {subtitle ? <p className="mt-1.5 text-[15px] text-ink-soft">{subtitle}</p> : null}
+      </div>
+      {action ? <div className="-mr-2 shrink-0">{action}</div> : null}
     </header>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Check, Plus, Users } from "lucide-react";
 import { switchSquad } from "@/lib/squads/actions";
@@ -9,10 +10,17 @@ import { IconButton } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 
-/** The people icon on Home: pick which squad every screen is showing. */
+/**
+ * The people icon, top right of Home, Progress, Squad and Profile: pick which squad every screen
+ * is showing. A `?squad=` deep link (from a notification or the week picker) would keep showing
+ * the old squad, so switching drops it.
+ */
 export function SquadSwitcher({ squads, activeId }: { squads: SquadSummary[]; activeId: string }) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   return (
     <>
@@ -32,6 +40,11 @@ export function SquadSwitcher({ squads, activeId }: { squads: SquadSummary[]; ac
                     start(async () => {
                       await switchSquad(s.id);
                       setOpen(false);
+                      if (searchParams.has("squad")) {
+                        const next = new URLSearchParams(searchParams);
+                        next.delete("squad");
+                        router.replace(next.size ? `${pathname}?${next}` : pathname, { scroll: false });
+                      }
                     })
                   }
                   className={cn(

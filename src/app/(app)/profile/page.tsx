@@ -8,6 +8,7 @@ import { AppFrame, ScreenTitle } from "@/components/ui/layout";
 import { AvatarEditor } from "@/components/profile/avatar-editor";
 import { avatarUrl, myAvatarUrl } from "@/lib/avatars/queries";
 import { SquadManager } from "@/components/squads/squad-manager";
+import { SquadSwitcher } from "@/components/squads/squad-switcher";
 import { NotificationToggle } from "@/components/pwa/notification-toggle";
 import { InstallHint } from "@/components/pwa/install-hint";
 
@@ -37,7 +38,7 @@ export default async function ProfilePage() {
 
   return (
     <AppFrame>
-      <ScreenTitle title="Profile" />
+      <ScreenTitle title="Profile" action={<SquadSwitcher squads={squads} activeId={active.id} />} />
       <AvatarEditor name={user.name} src={myAvatar}>
         <p className="truncate text-lg font-semibold">{user.name}</p>
         <p className="truncate text-sm text-ink-soft">{user.email}</p>
@@ -56,6 +57,7 @@ export default async function ProfilePage() {
                 members={members.filter((m) => m.squadId === s.id)}
                 youId={user.id}
                 active={s.id === active.id}
+                canSwitch={squads.length > 1}
               />
             );
           })}

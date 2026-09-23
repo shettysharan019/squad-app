@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Check, ChevronDown, RefreshCw } from "lucide-react";
-import { deleteSquad, leaveSquad, regenerateInvite, removeMember, renameSquad, type SquadActionResult } from "@/lib/squads/actions";
+import { deleteSquad, leaveSquad, regenerateInvite, removeMember, renameSquad, switchSquad, type SquadActionResult } from "@/lib/squads/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, ErrorText, inputClass } from "@/components/ui/primitives";
 import { ConfirmSheet } from "@/components/ui/confirm-sheet";
@@ -16,12 +16,14 @@ type Props = {
   members: Member[];
   youId: string;
   active: boolean;
+  /** You are in more than one squad, so this one can be the squad every screen shows. */
+  canSwitch: boolean;
 };
 
 type Confirm = { kind: "newCode" } | { kind: "remove"; member: Member } | { kind: "leave" } | { kind: "delete" };
 
 /** One squad on the Profile screen: invite, members, and the destructive actions. */
-export function SquadManager({ squad, members, youId, active }: Props) {
+export function SquadManager({ squad, members, youId, active, canSwitch }: Props) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -63,6 +65,11 @@ export function SquadManager({ squad, members, youId, active }: Props) {
 
       {open ? (
         <div className="flex flex-col gap-5 border-t border-line p-4" aria-busy={pending}>
+          {canSwitch && !active ? (
+            <Button variant="secondary" pending={pending} onClick={() => start(() => switchSquad(squad.id))}>
+              Show this squad
+            </Button>
+          ) : null}
           <div>
             <p className="text-sm text-ink-soft">Invite code</p>
             <div className="mt-1 flex items-center justify-between">

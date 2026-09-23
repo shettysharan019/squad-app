@@ -37,7 +37,12 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
 ## 3. How it behaves
 
 - **The active squad is a cookie, and only a preference.** `appContext()` re-checks it against
-  membership on every request; a stale or forged id falls back to a squad you are in.
+  membership on every request; a stale or forged id falls back to a squad you are in. Home,
+  Progress, Squad and Profile each have the same switcher, the people icon at the top right
+  (`SquadSwitcher`). Profile also has "Show this squad" inside each squad's card. Switching
+  from any of them changes every screen. A `?squad=` deep link overrides the cookie on `/squad`,
+  and the week picker adds one to the URL, so switching drops it. Otherwise the pick would not
+  show until you left the page.
 - **Deep links are checked too.** `?squad=` on `/squad` and `/checkin` (from notifications)
   applies only if `scopeFor` finds your membership.
 - **Unknown and forbidden look the same.** Pages call `notFound()` and the photo route answers
