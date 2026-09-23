@@ -9,6 +9,7 @@ import { SquadArt, Wordmark } from "@/components/ui/brand";
 import { Button, ButtonLink } from "@/components/ui/primitives";
 import { JoinSquadForm } from "@/components/squads/squad-forms";
 import { PendingRequests } from "@/components/squads/join-requests";
+import { switchAccount } from "@/lib/auth/actions";
 
 /**
  * The invite link. Holding the code lets you see the squad's name and size and ask to join —
@@ -70,7 +71,14 @@ export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
               <>
                 <p className="text-center text-sm text-ink-soft">{copy.requests.gate}</p>
                 {user ? (
-                  <JoinSquadForm defaultCode={code} />
+                  <>
+                    <JoinSquadForm defaultCode={code} />
+                    <form action={switchAccount} className="text-center text-sm text-ink-soft">
+                      <input type="hidden" name="redirectTo" value={`/join/${code}`} />
+                      Asking as <span className="font-medium text-ink">{user.email}</span>.{" "}
+                      <button className="font-medium text-ink underline underline-offset-2">Not you?</button>
+                    </form>
+                  </>
                 ) : (
                   <form action={signInToJoin}>
                     <Button type="submit">

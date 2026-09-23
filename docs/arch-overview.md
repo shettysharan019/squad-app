@@ -46,6 +46,7 @@ Android, with no app store.
 | Path | Owns |
 | --- | --- |
 | `src/app/page.tsx` | Onboarding + Google sign-in |
+| `src/lib/auth/actions.ts` | Switch Google account (forces Google's account chooser) and sign out — from Find your squad, Profile and invite links |
 | `src/app/(app)/` | Home, Progress, Squad, Profile — the bottom-nav shell |
 | `src/app/(flow)/` | Check-in and Workout — focused screens with a back bar |
 | `src/app/welcome`, `src/app/join/[code]` | Create / join a squad; invite links |
@@ -87,6 +88,10 @@ Android, with no app store.
 
 ## 6. Limits, honestly
 
+- **One Google account per browser at a time.** "Switch account" sends you back through Google
+  with its account chooser (`prompt=select_account`); without it Google silently reuses the
+  account already signed in. Before you are in any squad, Profile is out of reach, so Find your
+  squad shows who you are signed in as and offers both.
 - **Timezone is IST for everyone.** Weeks, "today" and reminders are Asia/Kolkata. A friend
   abroad still gets the 09:00 IST reminder.
 - **No offline mode.** The service worker does not cache pages; opening the app offline shows

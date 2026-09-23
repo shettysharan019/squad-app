@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { asc, eq, inArray } from "drizzle-orm";
-import { LogOut, Plus } from "lucide-react";
-import { signOut } from "@/auth";
+import { LogOut, Plus, RefreshCw } from "lucide-react";
+import { signOutToStart, switchAccount } from "@/lib/auth/actions";
 import { appContext } from "@/lib/squads/access";
 import { db, schema } from "@/lib/db";
 import { AppFrame, ScreenTitle } from "@/components/ui/layout";
@@ -34,11 +34,6 @@ export default async function ProfilePage() {
     myAvatarUrl(user.id),
   ]);
   const members = memberRows.map(({ avatarAt, ...m }) => ({ ...m, avatar: avatarUrl(m.userId, avatarAt) }));
-
-  async function logout() {
-    "use server";
-    await signOut({ redirectTo: "/" });
-  }
 
   return (
     <AppFrame>
@@ -76,11 +71,19 @@ export default async function ProfilePage() {
         <InstallHint />
       </section>
 
-      <form action={logout} className="mt-8">
-        <button className="flex items-center gap-2 py-2 text-[15px] font-medium text-danger">
-          <LogOut className="size-5" aria-hidden /> Sign out
-        </button>
-      </form>
+      <div className="mt-8 flex flex-col items-start gap-1">
+        <form action={switchAccount}>
+          <input type="hidden" name="redirectTo" value="/home" />
+          <button className="flex items-center gap-2 py-2 text-[15px] font-medium">
+            <RefreshCw className="size-5" aria-hidden /> Switch Google account
+          </button>
+        </form>
+        <form action={signOutToStart}>
+          <button className="flex items-center gap-2 py-2 text-[15px] font-medium text-danger">
+            <LogOut className="size-5" aria-hidden /> Sign out
+          </button>
+        </form>
+      </div>
     </AppFrame>
   );
 }
