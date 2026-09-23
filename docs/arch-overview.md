@@ -7,7 +7,6 @@ Android, with no app store.
 
 > Related: [arch-squads-and-isolation.md](./arch-squads-and-isolation.md) (how squads are kept apart) ·
 > [arch-checkins-and-photos.md](./arch-checkins-and-photos.md) (the weekly check-in) ·
-> [arch-local-data.md](./arch-local-data.md) (what stays on the phone) ·
 > [arch-notifications.md](./arch-notifications.md) (push and Sunday reminders) ·
 > [design-system.md](./design-system.md)
 
@@ -19,9 +18,9 @@ Android, with no app store.
  phone (installed PWA)                         Vercel (sin1)                    storage
 ┌──────────────────────────┐   HTTPS   ┌───────────────────────────────┐
 │ React UI                 │──────────▶│ proxy.ts  (JWT cookie check)  │
-│ IndexedDB  (Dexie)       │           │ pages / server actions        │──▶ Neon Postgres (Singapore)
-│   workouts, sleep, food  │           │ /api/checkins/photos (upload) │      users, squads, check-ins, avatars
-│ sw.js  (push only)       │◀── push ──│ /api/photos/[id]  (302 →)     │──▶ Cloudflare R2 (private bucket)
+│ sw.js  (push only)       │           │ pages / server actions        │──▶ Neon Postgres (Singapore)
+│                          │           │ /api/checkins/photos (upload) │      users, squads, check-ins, avatars
+│                          │◀── push ──│ /api/photos/[id]  (302 →)     │──▶ Cloudflare R2 (private bucket)
 │                          │           │ /api/avatars/[userId] (bytes) │      squads/<squad>/<user>/…
 └──────────────────────────┘           │ /api/cron/sunday  (Vercel Cron)│
                                        └───────────────────────────────┘
@@ -36,7 +35,6 @@ Android, with no app store.
 | Auth | Auth.js v5, Google only, JWT sessions | No passwords; nobody sees anything until they join a squad |
 | Database | Neon Postgres + Drizzle ORM (WebSocket driver) | Transactions for squad creation; free tier |
 | Photos | Cloudflare R2 via the S3 API | 10 GB free, no egress fees |
-| On-device | IndexedDB via Dexie | Workout plan and daily logs never leave the phone |
 | Push | Web Push (VAPID) via `web-push` | iOS 16.4+ once installed, Android, desktop |
 | Schedules | Vercel Cron | Two Sunday reminders, free on Hobby |
 | Tests | Vitest, plus `scripts/verify-isolation.ts` against the real database | |
@@ -49,7 +47,7 @@ Android, with no app store.
 | `src/lib/auth/actions.ts` | Switch Google account (forces Google's account chooser) and sign out — from Find your squad, Profile and invite links |
 | `src/lib/auth/profile.ts` | Change your display name from Profile |
 | `src/app/(app)/` | Home, Progress, Squad, Profile — the bottom-nav shell |
-| `src/app/(flow)/` | Check-in and Workout — focused screens with a back bar |
+| `src/app/(flow)/` | Check-in — a focused screen with a back bar |
 | `src/app/welcome`, `src/app/join/[code]` | Create / join a squad; invite links |
 | `src/app/api/` | Auth, photo upload, photo read, profile pictures, Sunday cron |
 | `src/lib/squads/access.ts` | **The gate**: `SquadScope`, `appContext`, `requireScope` |
@@ -60,7 +58,6 @@ Android, with no app store.
 | `src/lib/client/` | On-phone photo work before upload: editing (crop, turn, emoji) and compression |
 | `src/lib/storage/` | R2 client, key layout, image sniffing |
 | `src/lib/push/` | Sending and subscription actions |
-| `src/lib/local/` | IndexedDB schema, starter plan |
 | `src/lib/dates.ts` | IST calendar and week keys — every date goes through here |
 | `src/lib/db/` | Drizzle schema and migrations |
 | `src/components/ui/` | Primitives from the design system |
@@ -100,6 +97,6 @@ Android, with no app store.
 - **Timezone is IST for everyone.** Weeks, "today" and reminders are Asia/Kolkata. A friend
   abroad still gets the 09:00 IST reminder.
 - **No offline mode.** The service worker does not cache pages; opening the app offline shows
-  the browser's offline page. Workouts still save offline once a screen is open.
+  the browser's offline page.
 - **Vercel Hobby cron fires within the hour**, not on the minute.
 - **iOS push needs the app on the Home Screen** (iOS 16.4+). In Safari tabs it cannot work.

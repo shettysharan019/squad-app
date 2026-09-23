@@ -25,7 +25,7 @@ type(scope): short imperative summary
 
 - **Subject**: `type(scope): summary` — lowercase `type` and `scope`, imperative summary, no trailing period. Keep it under ~72 chars.
 - **Types**: `feat`, `fix`, `refactor`, `chore`, `docs`. Pick by intent, not by file count.
-- **Scope**: the area touched — `auth`, `squads`, `checkin`, `photos`, `feed`, `progress`, `workout`, `push`, `pwa`, `ui`, `db`. Optional for a repo-wide `chore`/`docs`.
+- **Scope**: the area touched — `auth`, `squads`, `checkin`, `photos`, `feed`, `progress`, `push`, `pwa`, `ui`, `db`. Optional for a repo-wide `chore`/`docs`.
 - **Body**: a blank line, then `- ` bullets, each Capitalized and imperative, describing *what* changed and *why* it matters — not a file list. Small commits can skip the body.
 - **Keep bullets short.** One idea per bullet, aim for under ~100 chars. Reasoning that genuinely matters belongs in a code comment or a doc. A commit body is a scan, not a write-up.
 - **Cap the body at ~6 bullets.** More than that means the commit should have been split.

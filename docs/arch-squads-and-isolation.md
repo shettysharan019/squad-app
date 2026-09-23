@@ -94,7 +94,6 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
 | Squad name and member count | Anyone holding the invite code |
 | Your name and email, while you wait | The owner of the squad you asked to join |
 | Profile picture | You, and anyone you share at least one squad with |
-| Workouts, sleep, nutrition | Nobody but your phone ([arch-local-data.md](./arch-local-data.md)) |
 
 ## 5. Extending it
 

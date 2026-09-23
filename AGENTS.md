@@ -22,7 +22,5 @@ before UI work, `document-change` before committing a capability, `commit-change
    squads; sharing copies. Delete objects before the rows that point at them.
 4. **Photos reach the browser only via `/api/photos/<id>`.** Never render an R2 key or signed URL.
    Profile pictures reach it only via `/api/avatars/<userId>`, which checks the viewer shares a squad.
-5. **Workouts, sleep and nutrition never leave the phone** (`src/lib/local/`). Do not add server
-   sync without saying so in `docs/arch-local-data.md`.
-6. **Every date is IST through `src/lib/dates.ts`**; weeks are keyed by their Sunday as `YYYY-MM-DD`.
-7. **Push payloads carry no photos or weights** — lock screens are public.
+5. **Every date is IST through `src/lib/dates.ts`**; weeks are keyed by their Sunday as `YYYY-MM-DD`.
+6. **Push payloads carry no photos or weights** — lock screens are public.

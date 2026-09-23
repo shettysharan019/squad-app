@@ -16,11 +16,11 @@ the working checklist.
    `bg-mint`, `bg-brand`. Tokens live in `src/app/globals.css` under `@theme`. The only
    hex outside it is the logo artwork itself, `public/logo.svg`.
 2. **Primary actions are ink, not green.** Every full-width call to action (Get Started,
-   Save Check-in, Start Workout on light) is `bg-ink text-white`. Green (`brand`) is the
+   Save Check-in) is `bg-ink text-white`. Green (`brand`) is the
    wordmark dot, the + button, ticks and small accents. Green text uses `brand-deep`.
 3. **`muted` is not a text colour.** It is placeholder and decoration only. Sentences,
    labels and captions use `ink-soft`.
-4. **Copy lives in `src/lib/copy.ts`.** Data comes from Neon (squad) or IndexedDB (local).
+4. **Copy lives in `src/lib/copy.ts`.** Data comes from Neon.
 5. **Never invent data to fill a slot.** No sample friends, no fake stats. A tile with no
    logs shows "—" and a hint to log; a squad with one member says so and offers the invite.
 6. **Colour is never the only signal.** Checked-in avatars carry a tick badge; the active
@@ -47,7 +47,7 @@ the working checklist.
 Icons are `lucide-react` at `strokeWidth={1.75}`, 22px in bars, 18px inline.
 
 Shells: `(app)/layout.tsx` has the bottom nav (Home, Progress, +, Squad, Profile).
-Focused tasks (check-in, workout, compare) live in `(flow)/` with a `TopBar` and no nav.
+Focused tasks (check-in, compare) live in `(flow)/` with a `TopBar` and no nav.
 Do not add a third.
 
 ### Before committing UI work

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 
-/** The pill track from the workout screen: active option is an ink pill with white text. */
+/** The pill track: active option is an ink pill with white text. */
 export function SegmentedTabs<T extends string>({
   options,
   value,

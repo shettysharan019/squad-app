@@ -2,7 +2,6 @@
 
 Weekly body check-ins with your friends. Every Sunday, same spot, same light: front, side and
 back photos, an optional weight and a note — posted to your squad, who react and keep you honest.
-Workouts, sleep and nutrition are tracked on your own phone.
 
 It is a Progressive Web App: one Next.js codebase that installs on iPhone and Android straight
 from the browser. No app store, no developer accounts, no cost.

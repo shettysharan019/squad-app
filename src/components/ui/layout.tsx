@@ -8,7 +8,7 @@ export function AppFrame({ children, className }: { children: ReactNode; classNa
   return <div className={cn("pt-safe mx-auto flex min-h-dvh w-full max-w-md flex-col px-6", className)}>{children}</div>;
 }
 
-/** Back chevron left, an optional text action right — the check-in and workout screens. */
+/** Back chevron left, an optional text action right — the check-in screen. */
 export function TopBar({ backHref, action }: { backHref: string; action?: ReactNode }) {
   return (
     <div className="-mx-2 flex h-12 items-center justify-between">

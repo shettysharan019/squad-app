@@ -38,7 +38,7 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
   `weekKeyFor` returns the most recent Sunday, today included: on Wednesday 23 Sep the current
   week is Sun 20 Sep, and a check-in posted that day files under it. Sun 27 Sep appears in the
   week chips, the feed and the check-in form only from 27 Sep. The coming Sunday exists only as
-  Home's countdown (`comingSunday`), which is also the end of the Mon–Sun workout week. Only the
+  Home's countdown (`comingSunday`), which is also the end of the Mon–Sun week. Only the
   current week and the three before it can be created or edited.
 - **The Squad feed swipes through weeks.** Swipe left for the Sunday before, right to come back,
   across the eight week chips (`WeekSwipe` in `src/components/feed/week-picker.tsx`). Swipes that

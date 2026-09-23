@@ -25,8 +25,6 @@ Defined once in `src/app/globals.css` (`@theme`). Components use the names, neve
 | `brand-deep` | `#2B7445` | Green text (links, "checked in") |
 | `mint` | `#D9EFDD` | The "next check-in" card and positive highlights |
 | `sage` / `sage-soft` / `charcoal` | `#466C5C` / `#AAB6A2` / `#22292A` | The logo's three figures; `sage` fills the "You" avatar |
-| `night` | `#1A1F1C` | Dark hero card (today's workout) |
-| `sky` | `#5B9FD6` | Sleep accent |
 | `danger` | `#B3261E` | Destructive actions and errors |
 
 ## Logo
@@ -50,7 +48,7 @@ mockup's geometric, friendly letterforms.
 | Screen title | 28px / 700 | Weekly Check-in |
 | Section | 17px / 600 | Your Squad |
 | Body | 15px / 400 | Keep showing up |
-| Caption | 12–13px / 400 `ink-soft` | Workouts |
+| Caption | 12–13px / 400 `ink-soft` | Tile captions, timestamps |
 | Big number | 34px / 700 `tabular-nums` | 5 days |
 
 ## 3. Components
@@ -66,7 +64,7 @@ All in `src/components/ui/`.
 | `SegmentedTabs` | Pill track in `surface-2`; active tab is an `ink` pill with white text. Also the week chips. |
 | `SectionHeader` | Section title left, `ink-soft` action ("See all", "This week ›") right. |
 | `StatTile` | `surface-2` tile, coloured icon, big value, caption. Rail scrolls horizontally with the next tile clipped. |
-| `Sheet` | Bottom sheet over a dim backdrop; used for the + menu, squad switcher and daily log. |
+| `Sheet` | Bottom sheet over a dim backdrop; used for the squad switcher. |
 | `ConfirmSheet` | A `Sheet` that asks before anything irreversible: what goes, what stays, then a full-width confirm and a Cancel. Destructive confirms are `bg-danger` (the one filled red button); actions that delete things for other people add `typeToConfirm`. Never `window.confirm`. |
 | `ImageEditor` | Full-screen `ink` editor opened after picking a photo: Cancel / title / Done bar, the crop frame with the rest dimmed, a zoom (or emoji size) slider, and Rotate · Emoji · Reset tools with icon over label. Selected emoji show a dashed white outline, not only a colour. |
 | `TopBar` | Back chevron left, optional text action right ("Save"). |
@@ -77,8 +75,8 @@ All in `src/components/ui/`.
 
 - Every screen sits in `AppFrame`: `max-w-md`, centred, 24px side padding, safe-area aware.
 - `(app)` screens end above a fixed bottom nav (Home, Progress, **+**, Squad, Profile). The
-  + is a 56px green circle; the active tab shows a filled icon, bold label and `aria-current`.
-- `(flow)` screens (check-in, workout, compare) have a `TopBar` and a sticky bottom CTA.
+  + is a 56px green circle that opens the weekly check-in; the active tab shows a filled icon, bold label and `aria-current`.
+- `(flow)` screens (check-in, compare) have a `TopBar` and a sticky bottom CTA.
 - Design at 360px first. Avatars become a horizontal rail; nothing else scrolls sideways.
 - Lists of dates run oldest first, top to bottom — the story reads forward.
 
