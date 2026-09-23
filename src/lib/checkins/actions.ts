@@ -110,25 +110,34 @@ export async function removePhoto(photoId: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Delete your check-in for a week in one squad, photos included. Other squads keep theirs. */
-export async function deleteCheckIn(squadId: string, weekOf: string): Promise<ActionResult> {
+/**
+ * Delete your check-in for a week, photos and reactions included — say it went on the wrong
+ * week. `alsoFrom` names squads it was shared to that should lose their copy too; any other
+ * squad keeps its own.
+ */
+export async function deleteCheckIn(squadId: string, weekOf: string, alsoFrom: string[] = []): Promise<ActionResult> {
   try {
     const user = await requireUser();
-    const scope = await requireScope(user.id, squadId);
-    const row = await db().query.checkIns.findFirst({
-      where: and(
-        eq(schema.checkIns.squadId, scope.squadId),
-        eq(schema.checkIns.userId, user.id),
-        eq(schema.checkIns.weekOf, weekOf),
-      ),
-    });
-    if (!row) return { ok: true };
-    const photos = await db()
-      .select({ key: schema.checkInPhotos.r2Key })
-      .from(schema.checkInPhotos)
-      .where(eq(schema.checkInPhotos.checkInId, row.id));
-    await db().delete(schema.checkIns).where(eq(schema.checkIns.id, row.id));
-    await deleteKeys(photos.map((p) => p.key));
+    const ids = [...new Set([squadId, ...alsoFrom])];
+    if (ids.length > 21 || !ids.every(isUuid)) throw new AccessError();
+    const scopes = await Promise.all(ids.map((id) => requireScope(user.id, id)));
+
+    for (const scope of scopes) {
+      const row = await db().query.checkIns.findFirst({
+        where: and(
+          eq(schema.checkIns.squadId, scope.squadId),
+          eq(schema.checkIns.userId, user.id),
+          eq(schema.checkIns.weekOf, weekOf),
+        ),
+      });
+      if (!row) continue;
+      const photos = await db()
+        .select({ key: schema.checkInPhotos.r2Key })
+        .from(schema.checkInPhotos)
+        .where(and(eq(schema.checkInPhotos.checkInId, row.id), eq(schema.checkInPhotos.squadId, scope.squadId)));
+      await deleteKeys(photos.map((p) => p.key));
+      await db().delete(schema.checkIns).where(and(eq(schema.checkIns.id, row.id), eq(schema.checkIns.squadId, scope.squadId)));
+    }
   } catch (err) {
     return failure(err);
   }

@@ -18,6 +18,8 @@ export const copy = {
     notesPlaceholder: "How did the week go?",
     needPhoto: "Add at least one photo to check in.",
     saved: "Checked in. The squad can see it now.",
+    delete: "Delete this check-in",
+    deleteBody: "Your photos, weight, note and any reactions for this week are deleted. Wrong week? Pick the right one above and check in again.",
   },
   welcome: {
     title: "Find your squad",

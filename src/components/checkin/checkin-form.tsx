@@ -2,16 +2,17 @@
 
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, RotateCcw, X } from "lucide-react";
+import { Check, Loader2, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import type { Pose } from "@/lib/db/schema";
 import type { CheckInView } from "@/lib/checkins/queries";
-import { removePhoto, saveCheckIn } from "@/lib/checkins/actions";
+import { deleteCheckIn, removePhoto, saveCheckIn } from "@/lib/checkins/actions";
 import { compressPhoto } from "@/lib/client/compress";
 import { copy } from "@/lib/copy";
 import { cn } from "@/lib/cn";
 import { TopBar } from "@/components/ui/layout";
 import { WeekChips } from "@/components/ui/segmented";
 import { Button, ErrorText, Field, inputClass } from "@/components/ui/primitives";
+import { ConfirmSheet } from "@/components/ui/confirm-sheet";
 import { Silhouette } from "./silhouette";
 
 const POSES: { pose: Pose; label: string }[] = [
@@ -56,6 +57,12 @@ export function CheckInForm({
   const [shareTo, setShareTo] = useState<string[]>(() => otherSquads.filter((s) => s.alreadyShared).map((s) => s.id));
   const [error, setError] = useState<string | null>(null);
   const [saving, startSave] = useTransition();
+  const [hasRow, setHasRow] = useState(existing != null);
+  const sharedTo = otherSquads.filter((s) => s.alreadyShared);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteFrom, setDeleteFrom] = useState<string[]>([]);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, startDelete] = useTransition();
 
   const uploading = Object.values(slots).some((s) => s.state === "uploading");
   const hasPhoto = Object.values(slots).some((s) => s.state === "done");
@@ -73,6 +80,7 @@ export function CheckInForm({
       const json = (await res.json().catch(() => ({}))) as { photoId?: string; url?: string; error?: string };
       if (!res.ok || !json.photoId || !json.url) throw new Error(json.error ?? "That photo didn't upload.");
       setSlots((s) => ({ ...s, [pose]: { state: "done", url: json.url!, photoId: json.photoId! } }));
+      setHasRow(true);
       URL.revokeObjectURL(preview);
     } catch (err) {
       const message = err instanceof Error && err.message !== "Failed to fetch" ? err.message : "That photo didn't upload. Check your connection and tap to retry.";
@@ -111,7 +119,32 @@ export function CheckInForm({
     });
   }
 
-  const canSave = hasPhoto && !uploading && !saving;
+  function askDelete() {
+    setDeleteError(null);
+    setDeleteFrom(sharedTo.map((s) => s.id));
+    setConfirmDelete(true);
+  }
+
+  function remove() {
+    setDeleteError(null);
+    startDelete(async () => {
+      const res = await deleteCheckIn(squadId, weekOf, deleteFrom);
+      if (!res.ok) {
+        setDeleteError(res.error);
+        return;
+      }
+      setSlots({ front: { state: "empty" }, side: { state: "empty" }, back: { state: "empty" } });
+      setWeight("");
+      setNotes("");
+      setShareTo((cur) => cur.filter((id) => !deleteFrom.includes(id)));
+      setHasRow(false);
+      setConfirmDelete(false);
+      router.refresh();
+    });
+  }
+
+  const canSave = hasPhoto && !uploading && !saving && !deleting;
+  const weekLabel = weeks.find((w) => w.key === weekOf)?.bottom ?? weekOf;
 
   return (
     <>
@@ -202,9 +235,61 @@ export function CheckInForm({
       <div className="sticky bottom-0 -mx-6 mt-8 bg-canvas px-6 pt-3 pb-3">
         <ErrorText>{error}</ErrorText>
         <Button onClick={save} disabled={!canSave} pending={saving} className="mt-2">
-          {existing?.submitted ? "Update Check-in" : "Save Check-in"}
+          {existing?.submitted && hasRow ? "Update Check-in" : "Save Check-in"}
         </Button>
       </div>
+
+      {hasRow ? (
+        <div className="mb-4 flex justify-center">
+          <button
+            type="button"
+            onClick={askDelete}
+            disabled={uploading || saving}
+            className="flex items-center gap-2 py-2 text-[15px] font-medium text-danger disabled:opacity-50"
+          >
+            <Trash2 className="size-[18px]" strokeWidth={1.75} aria-hidden />
+            {copy.checkin.delete}
+          </button>
+        </div>
+      ) : null}
+
+      <ConfirmSheet
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title={`Delete week of ${weekLabel}?`}
+        confirmLabel="Delete check-in"
+        danger
+        pending={deleting}
+        error={deleteError}
+        onConfirm={remove}
+      >
+        <p>{copy.checkin.deleteBody}</p>
+        {sharedTo.length > 0 ? (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-semibold text-ink">Also delete the copy in</legend>
+            {sharedTo.map((s) => (
+              <label
+                key={s.id}
+                className="group flex cursor-pointer items-center justify-between rounded-[var(--radius-control)] border border-line bg-surface px-4 py-3 has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-ink"
+              >
+                <span className="text-[15px] text-ink">{s.name}</span>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={deleteFrom.includes(s.id)}
+                  onChange={(e) => setDeleteFrom((cur) => (e.target.checked ? [...cur, s.id] : cur.filter((id) => id !== s.id)))}
+                />
+                <span
+                  aria-hidden
+                  className="flex size-5 items-center justify-center rounded-full border border-line group-has-checked:border-ink group-has-checked:bg-ink"
+                >
+                  <Check className="size-3.5 text-white opacity-0 group-has-checked:opacity-100" strokeWidth={3} />
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
+      </ConfirmSheet>
     </>
   );
 }

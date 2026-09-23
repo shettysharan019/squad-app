@@ -50,6 +50,10 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
 - **Photos are served by redirect.** `/api/photos/<id>` checks membership, then 302s to a signed
   R2 URL. The signature is floored to the hour so the browser can cache the image; it expires
   within two hours, so a copied link stops working soon after.
+- **Deleting a check-in** (the button under Save, for one posted to the wrong week) removes its
+  photos, weight, note and reactions for that week. Only the owner can delete it; nobody else in
+  the squad can. Copies shared to other squads are listed with a tick each and deleted too unless
+  unticked. `deleteCheckIn` deletes the R2 objects before the rows, like every other delete.
 - **Consistency** is the share of weeks since you joined in which you submitted; the current week
   counts only once you have checked in, so a Wednesday never lowers it.
 
