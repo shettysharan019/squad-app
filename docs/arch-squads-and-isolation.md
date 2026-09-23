@@ -47,14 +47,22 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
   active scope, so someone you share two squads with shows only the active squad's history.
 - **Leaving deletes what you posted there.** `leaveSquad` deletes `squads/<squad>/<you>/` from
   R2, then the membership row; the composite FKs cascade your check-ins, photos and reactions
-  in that squad. Removing a member (owner only) does the same for them. Deleting a squad
-  deletes `squads/<squad>/` and the squad row.
+  in that squad. The squad itself carries on for everyone else. Removing a member (owner only)
+  does the same for them. Deleting a squad deletes `squads/<squad>/` and the squad row.
 - **Profile pictures are the one thing that crosses squads.** A picture belongs to the person,
   not a squad, so it lives in `user_avatars` (Postgres, ~20 KB, not R2) and shows in every squad
   they are in. `/api/avatars/<userId>` serves it only if the viewer is that person or shares a
   squad with them (`avatarForViewer` in `src/lib/avatars/queries.ts`), and answers 404 otherwise.
   It is deleted with the account, or from Profile ▸ Remove picture.
-- **The owner cannot leave**, only delete — a squad is never left without an owner.
+- **The owner can leave without deleting the squad.** They pick who takes over (default: whoever
+  joined longest ago); `leaveSquad` promotes that member and moves `squads.owner_id` in the same
+  transaction as the owner's membership delete, so a squad is never left without an owner. This
+  replaced an earlier rule where the owner could only delete — which meant one person leaving
+  took the squad away from everyone.
+- **Only the last person out deletes the squad.** Leaving a squad with no one else in it deletes
+  it outright, and the confirmation says so and asks for the squad's name.
+- **Deleting for everyone is a separate, typed confirmation.** "Delete squad for everyone" asks for
+  the squad's name and points to Leave as the gentler option.
 - **Invite codes** are 8 characters without 0/O/1/I/L. Anyone with the code can see the squad's
   name and size on `/join/<code>` and join. "New code" invalidates the old one.
 

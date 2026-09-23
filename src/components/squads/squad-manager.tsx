@@ -1,19 +1,24 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ChevronDown, RefreshCw } from "lucide-react";
+import { Check, ChevronDown, RefreshCw } from "lucide-react";
 import { deleteSquad, leaveSquad, regenerateInvite, removeMember, renameSquad, type SquadActionResult } from "@/lib/squads/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, ErrorText, inputClass } from "@/components/ui/primitives";
+import { ConfirmSheet } from "@/components/ui/confirm-sheet";
 import { InviteButton } from "./invite-button";
 import { cn } from "@/lib/cn";
 
+type Member = { userId: string; name: string; avatar: string | null; role: "owner" | "member" };
+
 type Props = {
   squad: { id: string; name: string; inviteCode: string; role: "owner" | "member" };
-  members: { userId: string; name: string; avatar: string | null; role: "owner" | "member" }[];
+  members: Member[];
   youId: string;
   active: boolean;
 };
+
+type Confirm = { kind: "newCode" } | { kind: "remove"; member: Member } | { kind: "leave" } | { kind: "delete" };
 
 /** One squad on the Profile screen: invite, members, and the destructive actions. */
 export function SquadManager({ squad, members, youId, active }: Props) {
@@ -22,13 +27,24 @@ export function SquadManager({ squad, members, youId, active }: Props) {
   const [pending, start] = useTransition();
   const [name, setName] = useState(squad.name);
   const owner = squad.role === "owner";
+  const others = members.filter((m) => m.userId !== youId);
 
-  const run = (fn: () => Promise<SquadActionResult>, confirmText?: string) => {
-    if (confirmText && !window.confirm(confirmText)) return;
-    setError(null);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [heir, setHeir] = useState(others[0]?.userId ?? "");
+
+  const ask = (c: Confirm) => {
+    setConfirmError(null);
+    setConfirm(c);
+  };
+
+  /** Runs a confirmed action; the sheet stays open to show an error, and closes on success. */
+  const confirmWith = (fn: () => Promise<SquadActionResult>) => {
+    setConfirmError(null);
     start(async () => {
       const res = await fn();
-      if (!res.ok) setError(res.error);
+      if (res.ok) setConfirm(null);
+      else setConfirmError(res.error);
     });
   };
 
@@ -52,10 +68,7 @@ export function SquadManager({ squad, members, youId, active }: Props) {
             <div className="mt-1 flex items-center justify-between">
               <span className="text-xl font-bold tracking-[0.2em]">{squad.inviteCode}</span>
               {owner ? (
-                <button
-                  onClick={() => run(() => regenerateInvite(squad.id), "Make a new code? The old code and links stop working.")}
-                  className="flex items-center gap-1.5 text-sm font-medium"
-                >
+                <button onClick={() => ask({ kind: "newCode" })} className="flex items-center gap-1.5 text-sm font-medium">
                   <RefreshCw className="size-4" aria-hidden /> New code
                 </button>
               ) : null}
@@ -68,7 +81,11 @@ export function SquadManager({ squad, members, youId, active }: Props) {
               className="flex gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                run(() => renameSquad(squad.id, name));
+                setError(null);
+                start(async () => {
+                  const res = await renameSquad(squad.id, name);
+                  if (!res.ok) setError(res.error);
+                });
               }}
             >
               <input aria-label="Squad name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} className={inputClass} />
@@ -89,15 +106,7 @@ export function SquadManager({ squad, members, youId, active }: Props) {
                     {m.role === "owner" ? <span className="text-ink-soft"> · owner</span> : null}
                   </span>
                   {owner && m.userId !== youId ? (
-                    <button
-                      onClick={() =>
-                        run(
-                          () => removeMember(squad.id, m.userId),
-                          `Remove ${m.name}? Their check-ins and photos in ${squad.name} are deleted. Other squads aren't affected.`,
-                        )
-                      }
-                      className="text-sm text-danger"
-                    >
+                    <button onClick={() => ask({ kind: "remove", member: m })} className="text-sm text-danger">
                       Remove
                     </button>
                   ) : null}
@@ -107,32 +116,117 @@ export function SquadManager({ squad, members, youId, active }: Props) {
           </div>
 
           <ErrorText>{error}</ErrorText>
-          {owner ? (
-            <Button
-              variant="danger"
-              pending={pending}
-              onClick={() =>
-                run(
-                  () => deleteSquad(squad.id),
-                  `Delete ${squad.name} for everyone? Every check-in and photo in it is permanently deleted.`,
-                )
-              }
-            >
-              Delete squad
-            </Button>
-          ) : (
-            <Button
-              variant="danger"
-              pending={pending}
-              onClick={() =>
-                run(() => leaveSquad(squad.id), `Leave ${squad.name}? Your check-ins and photos there are deleted. Other squads keep yours.`)
-              }
-            >
+          <div className="flex flex-col gap-2">
+            <Button variant="danger" onClick={() => ask({ kind: "leave" })}>
               Leave squad
             </Button>
-          )}
+            {owner && others.length > 0 ? (
+              <Button variant="ghost" className="text-danger" onClick={() => ask({ kind: "delete" })}>
+                Delete squad for everyone
+              </Button>
+            ) : null}
+          </div>
         </div>
       ) : null}
+
+      <ConfirmSheet
+        open={confirm?.kind === "newCode"}
+        onClose={() => setConfirm(null)}
+        title="Make a new code?"
+        confirmLabel="Make new code"
+        pending={pending}
+        error={confirmError}
+        onConfirm={() => confirmWith(() => regenerateInvite(squad.id))}
+      >
+        <p>The old code and any invite links you&apos;ve shared stop working. Everyone already in {squad.name} stays.</p>
+      </ConfirmSheet>
+
+      <ConfirmSheet
+        open={confirm?.kind === "remove"}
+        onClose={() => setConfirm(null)}
+        title={confirm?.kind === "remove" ? `Remove ${confirm.member.name}?` : "Remove"}
+        confirmLabel="Remove"
+        danger
+        pending={pending}
+        error={confirmError}
+        onConfirm={() => {
+          if (confirm?.kind === "remove") confirmWith(() => removeMember(squad.id, confirm.member.userId));
+        }}
+      >
+        <p>
+          Their check-ins and photos in {squad.name} are deleted. The squad carries on without them, and their other
+          squads aren&apos;t touched.
+        </p>
+      </ConfirmSheet>
+
+      <ConfirmSheet
+        open={confirm?.kind === "leave"}
+        onClose={() => setConfirm(null)}
+        title={`Leave ${squad.name}?`}
+        confirmLabel={others.length === 0 ? "Leave and delete squad" : "Leave squad"}
+        danger
+        pending={pending}
+        error={confirmError}
+        typeToConfirm={others.length === 0 ? squad.name : undefined}
+        onConfirm={() => confirmWith(() => leaveSquad(squad.id, owner ? heir : undefined))}
+      >
+        {others.length === 0 ? (
+          <p>You&apos;re the only one here, so leaving deletes {squad.name} along with every check-in and photo in it.</p>
+        ) : (
+          <>
+            <p>
+              Your check-ins and photos in {squad.name} are deleted. The squad stays for everyone else, and your other
+              squads keep yours.
+            </p>
+            {owner ? (
+              <fieldset className="flex flex-col gap-2">
+                <legend className="mb-2 text-sm font-semibold text-ink">Who runs the squad after you?</legend>
+                {others.map((m) => (
+                  <label
+                    key={m.userId}
+                    className="group flex cursor-pointer items-center gap-3 rounded-[var(--radius-control)] border border-line bg-surface px-3 py-2.5 has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-ink"
+                  >
+                    <input
+                      type="radio"
+                      name={`heir-${squad.id}`}
+                      value={m.userId}
+                      checked={heir === m.userId}
+                      onChange={() => setHeir(m.userId)}
+                      className="sr-only"
+                    />
+                    <Avatar name={m.name} src={m.avatar} size={32} />
+                    <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{m.name}</span>
+                    <span
+                      aria-hidden
+                      className="flex size-5 items-center justify-center rounded-full border border-line group-has-checked:border-ink group-has-checked:bg-ink"
+                    >
+                      <Check className="size-3.5 text-white opacity-0 group-has-checked:opacity-100" strokeWidth={3} />
+                    </span>
+                  </label>
+                ))}
+                <p className="text-sm">They can rename it, change the invite code and remove people.</p>
+              </fieldset>
+            ) : null}
+          </>
+        )}
+      </ConfirmSheet>
+
+      <ConfirmSheet
+        open={confirm?.kind === "delete"}
+        onClose={() => setConfirm(null)}
+        title={`Delete ${squad.name}?`}
+        confirmLabel="Delete for everyone"
+        danger
+        pending={pending}
+        error={confirmError}
+        typeToConfirm={squad.name}
+        onConfirm={() => confirmWith(() => deleteSquad(squad.id))}
+      >
+        <p>This deletes the squad for all {members.length} members — every check-in, photo and reaction in it, for good.</p>
+        <p>
+          Just want out? <span className="font-semibold text-ink">Leave squad</span> instead and hand it to someone else.
+        </p>
+      </ConfirmSheet>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 import { z } from "zod";
 import { db, schema } from "@/lib/db";
@@ -75,18 +75,43 @@ export async function switchSquad(squadId: string): Promise<void> {
  * Leaving deletes everything you posted in that squad — photos from R2 first, then the
  * membership row, whose cascade removes your check-ins and reactions there. Your check-ins
  * in other squads are separate rows and objects and are not touched.
+ *
+ * The squad itself stays for everyone else. If the owner leaves, ownership passes to
+ * `successorId` (or, if that person is gone, whoever joined longest ago) in the same
+ * transaction. Only the last person out takes the squad with them — an empty squad has no
+ * one left to see it.
  */
-export async function leaveSquad(squadId: string): Promise<SquadActionResult> {
+export async function leaveSquad(squadId: string, successorId?: string): Promise<SquadActionResult> {
   try {
     const user = await requireUser();
     const scope = await requireScope(user.id, squadId);
-    if (scope.role === "owner") {
-      return { ok: false, error: "You own this squad. Delete it instead, or it would be left without an owner." };
+    const others = await db()
+      .select({ userId: schema.squadMembers.userId })
+      .from(schema.squadMembers)
+      .where(and(eq(schema.squadMembers.squadId, scope.squadId), ne(schema.squadMembers.userId, user.id)))
+      .orderBy(asc(schema.squadMembers.joinedAt));
+
+    if (others.length === 0) {
+      await deletePrefix(squadPrefix(scope.squadId));
+      await db().delete(schema.squads).where(eq(schema.squads.id, scope.squadId));
+    } else {
+      const heir = others.find((m) => m.userId === successorId)?.userId ?? others[0].userId;
+      await deletePrefix(memberPrefix(scope.squadId, user.id));
+      await db().transaction(async (tx) => {
+        if (scope.role === "owner") {
+          const promoted = await tx
+            .update(schema.squadMembers)
+            .set({ role: "owner" })
+            .where(and(eq(schema.squadMembers.squadId, scope.squadId), eq(schema.squadMembers.userId, heir)))
+            .returning({ userId: schema.squadMembers.userId });
+          if (promoted.length === 0) throw new AccessError("That person just left. Pick someone else to take over.");
+          await tx.update(schema.squads).set({ ownerId: heir }).where(eq(schema.squads.id, scope.squadId));
+        }
+        await tx
+          .delete(schema.squadMembers)
+          .where(and(eq(schema.squadMembers.squadId, scope.squadId), eq(schema.squadMembers.userId, user.id)));
+      });
     }
-    await deletePrefix(memberPrefix(scope.squadId, user.id));
-    await db()
-      .delete(schema.squadMembers)
-      .where(and(eq(schema.squadMembers.squadId, scope.squadId), eq(schema.squadMembers.userId, user.id)));
   } catch (err) {
     return failure(err);
   }

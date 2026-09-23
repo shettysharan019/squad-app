@@ -67,6 +67,7 @@ All in `src/components/ui/`.
 | `SectionHeader` | Section title left, `ink-soft` action ("See all", "This week ›") right. |
 | `StatTile` | `surface-2` tile, coloured icon, big value, caption. Rail scrolls horizontally with the next tile clipped. |
 | `Sheet` | Bottom sheet over a dim backdrop; used for the + menu, squad switcher and daily log. |
+| `ConfirmSheet` | A `Sheet` that asks before anything irreversible: what goes, what stays, then a full-width confirm and a Cancel. Destructive confirms are `bg-danger` (the one filled red button); actions that delete things for other people add `typeToConfirm`. Never `window.confirm`. |
 | `TopBar` | Back chevron left, optional text action right ("Save"). |
 | `EmptyState` | Icon, one sentence, one action. |
 
