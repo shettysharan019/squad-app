@@ -19,7 +19,8 @@ before UI work, `document-change` before committing a capability, `commit-change
 2. **Every squad-owned table carries `squad_id` and composite foreign keys** back to its parent and
    to `squad_members`, with `ON DELETE CASCADE`. Add a refusal case to `scripts/verify-isolation.ts`.
 3. **R2 keys are `squads/<squadId>/<userId>/…`, chosen by the server.** No object is shared between
-   squads; sharing copies. Delete objects before the rows that point at them.
+   squads; sharing copies. A delete removes the rows first, then the objects after the response
+   with `purgeLater` (`src/lib/storage/purge.ts`), so the person never waits on R2.
 4. **Photos reach the browser only via `/api/photos/<id>`.** Never render an R2 key or signed URL; the
    route checks membership, then redirects to a signed URL that dies within 10 minutes.
    Profile pictures reach it only via `/api/avatars/<userId>`, which checks the viewer shares a squad.

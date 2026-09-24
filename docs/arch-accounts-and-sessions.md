@@ -20,6 +20,7 @@ every request ─▶ proxy.ts: is the JWT valid?            (no database)
 Sign out              ─POST─▶ /api/session/signout ─▶ clear cookie ─▶ 303 / + Clear-Site-Data: "cache"
 Sign out everywhere   ─POST─▶ same, with everywhere=1 ─▶ session_epoch + 1 first
 Delete account        ─action─▶ leave() every squad ─▶ delete users row ─▶ then POST sign out
+                                 └─▶ after the response: purge each squad's photos from R2
 ```
 
 ## 2. Where the data lives
@@ -53,10 +54,10 @@ Delete account        ─action─▶ leave() every squad ─▶ delete users ro
   front/back choice) and the push subscription are left alone.
 - **The sign-out route only takes same-origin posts** (`Sec-Fetch-Site`), so another site can't
   sign you out. It is reachable signed out, so a stale cookie can always be cleared.
-- **Deleting an account leaves every squad the way Leave does:** your photos go from R2 first,
-  ownership passes to whoever joined longest ago, and a squad with only you in it is deleted.
-  Then the `users` row goes, and its cascade takes your profile picture, join requests and push
-  subscriptions. It asks you to type "delete" first. If it fails partway, running it again
+- **Deleting an account leaves every squad the way Leave does:** ownership passes to whoever
+  joined longest ago, and a squad with only you in it is deleted. Then the `users` row goes, and
+  its cascade takes your profile picture, join requests and push subscriptions. Your photos go
+  from R2 after the response (`purgeLater`), so the sign-out doesn't wait on them. It asks you to type "delete" first. If it fails partway, running it again
   finishes the job, because every step only deletes what is still there.
 - **Deleted is deleted from the app, not from backups yet.** Neon keeps a restore history, so
   deleted rows can be restored until that window (set in the Neon console) passes. R2 has no

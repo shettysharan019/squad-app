@@ -23,11 +23,14 @@ type Props = {
 type Confirm = { kind: "newCode" } | { kind: "remove"; member: Member } | { kind: "leave" } | { kind: "delete" };
 
 /** One squad on the Profile screen: invite, members, and the destructive actions. */
-export function SquadManager({ squad, members, youId, active, canSwitch }: Props) {
+export function SquadManager({ squad, members: allMembers, youId, active, canSwitch }: Props) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [name, setName] = useState(squad.name);
+  /** A member just removed, hidden before the server has finished. */
+  const [removedId, setRemovedId] = useState<string | null>(null);
+  const members = allMembers.filter((m) => m.userId !== removedId);
   const owner = squad.role === "owner";
   const others = members.filter((m) => m.userId !== youId);
 
@@ -40,6 +43,9 @@ export function SquadManager({ squad, members, youId, active, canSwitch }: Props
     setConfirm(c);
   };
 
+  /** Squad left or deleted: hidden at once, before the server has finished. */
+  const [gone, setGone] = useState(false);
+
   /** Runs a confirmed action; the sheet stays open to show an error, and closes on success. */
   const confirmWith = (fn: () => Promise<SquadActionResult>) => {
     setConfirmError(null);
@@ -49,6 +55,27 @@ export function SquadManager({ squad, members, youId, active, canSwitch }: Props
       else setConfirmError(res.error);
     });
   };
+
+  /**
+   * A delete: the sheet closes and the result shows at once while the server catches up. If it
+   * refuses, the sheet comes back with the reason.
+   */
+  const deleteWith = (c: Confirm, fn: () => Promise<SquadActionResult>) => {
+    setConfirmError(null);
+    setConfirm(null);
+    if (c.kind === "remove") setRemovedId(c.member.userId);
+    else setGone(true);
+    start(async () => {
+      const res = await fn();
+      if (res.ok) return;
+      setGone(false);
+      setRemovedId(null);
+      setConfirmError(res.error);
+      setConfirm(c);
+    });
+  };
+
+  if (gone) return null;
 
   return (
     <div className="rounded-[var(--radius-card)] bg-surface">
@@ -157,7 +184,7 @@ export function SquadManager({ squad, members, youId, active, canSwitch }: Props
         pending={pending}
         error={confirmError}
         onConfirm={() => {
-          if (confirm?.kind === "remove") confirmWith(() => removeMember(squad.id, confirm.member.userId));
+          if (confirm?.kind === "remove") deleteWith(confirm, () => removeMember(squad.id, confirm.member.userId));
         }}
       >
         <p>
@@ -175,7 +202,7 @@ export function SquadManager({ squad, members, youId, active, canSwitch }: Props
         pending={pending}
         error={confirmError}
         typeToConfirm={others.length === 0 ? squad.name : undefined}
-        onConfirm={() => confirmWith(() => leaveSquad(squad.id, owner ? heir : undefined))}
+        onConfirm={() => deleteWith({ kind: "leave" }, () => leaveSquad(squad.id, owner ? heir : undefined))}
       >
         {others.length === 0 ? (
           <p>You&apos;re the only one here, so leaving deletes {squad.name} along with every check-in and photo in it.</p>
@@ -227,7 +254,7 @@ export function SquadManager({ squad, members, youId, active, canSwitch }: Props
         pending={pending}
         error={confirmError}
         typeToConfirm={squad.name}
-        onConfirm={() => confirmWith(() => deleteSquad(squad.id))}
+        onConfirm={() => deleteWith({ kind: "delete" }, () => deleteSquad(squad.id))}
       >
         <p>This deletes the squad for all {members.length} members — every check-in, photo and reaction in it, for good.</p>
         <p>

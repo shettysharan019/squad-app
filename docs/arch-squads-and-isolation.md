@@ -53,10 +53,12 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
 - **A squad-mate's page shows only this squad.** `/squad/member/[userId]` reads through the
   active scope, so someone you share two squads with shows only the active squad's history.
 - **Leaving deletes what you posted there.** `leave` (`src/lib/squads/leave.ts`, used by the
-  Leave button and by deleting your account) deletes `squads/<squad>/<you>/` from
-  R2, then the membership row; the composite FKs cascade your check-ins, photos and reactions
-  in that squad. The squad itself carries on for everyone else. Removing a member (owner only)
-  does the same for them. Deleting a squad deletes `squads/<squad>/` and the squad row.
+  Leave button and by deleting your account) deletes the membership row; the composite FKs
+  cascade your check-ins, photos and reactions in that squad, and `squads/<squad>/<you>/` goes
+  from R2 after the response (`purgeLater`). The squad itself carries on for everyone else.
+  Removing a member (owner only) does the same for them. Deleting a squad deletes the squad row,
+  then `squads/<squad>/`. On Profile the squad or member disappears as soon as you confirm; if
+  the server refuses, it comes back and the sheet reopens with the reason.
 - **Profile pictures are the one thing that crosses squads.** A picture belongs to the person,
   not a squad, so it lives in `user_avatars` (Postgres, ~20 KB, not R2) and shows in every squad
   they are in. `/api/avatars/<userId>` serves it only if the viewer is that person or shares a

@@ -127,20 +127,28 @@ export function CheckInForm({
     setConfirmDelete(true);
   }
 
+  /** Clears the form at once and deletes in the background; a refusal puts it all back. */
   function remove() {
+    const before = { slots, weight, notes, shareTo };
     setDeleteError(null);
+    setSlots({ front: { state: "empty" }, side: { state: "empty" }, back: { state: "empty" } });
+    setWeight("");
+    setNotes("");
+    setShareTo((cur) => cur.filter((id) => !deleteFrom.includes(id)));
+    setHasRow(false);
+    setConfirmDelete(false);
     startDelete(async () => {
       const res = await deleteCheckIn(squadId, weekOf, deleteFrom);
       if (!res.ok) {
+        setSlots(before.slots);
+        setWeight(before.weight);
+        setNotes(before.notes);
+        setShareTo(before.shareTo);
+        setHasRow(true);
         setDeleteError(res.error);
+        setConfirmDelete(true);
         return;
       }
-      setSlots({ front: { state: "empty" }, side: { state: "empty" }, back: { state: "empty" } });
-      setWeight("");
-      setNotes("");
-      setShareTo((cur) => cur.filter((id) => !deleteFrom.includes(id)));
-      setHasRow(false);
-      setConfirmDelete(false);
       router.refresh();
     });
   }

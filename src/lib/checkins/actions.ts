@@ -9,7 +9,8 @@ import { db, schema } from "@/lib/db";
 import { AccessError, isUuid, requireScope, requireUser } from "@/lib/squads/access";
 import { formatDayMonth, isEditableWeek, todayIST } from "@/lib/dates";
 import { keyBelongsTo, photoKey } from "@/lib/storage/keys";
-import { copyObject, deleteKeys } from "@/lib/storage/r2";
+import { copyObject } from "@/lib/storage/r2";
+import { purgeLater } from "@/lib/storage/purge";
 import { sendToUsers } from "@/lib/push/send";
 import { listMembers, REACTIONS } from "./queries";
 import { setPhoto, upsertDraft } from "./write";
@@ -102,7 +103,7 @@ export async function removePhoto(photoId: string): Promise<ActionResult> {
     if (!photo) throw new AccessError("That photo is already gone.");
     await requireScope(user.id, photo.squadId);
     await db().delete(schema.checkInPhotos).where(eq(schema.checkInPhotos.id, photo.id));
-    await deleteKeys([photo.r2Key]);
+    purgeLater({ keys: [photo.r2Key] });
   } catch (err) {
     return failure(err);
   }
@@ -122,22 +123,26 @@ export async function deleteCheckIn(squadId: string, weekOf: string, alsoFrom: s
     if (ids.length > 21 || !ids.every(isUuid)) throw new AccessError();
     const scopes = await Promise.all(ids.map((id) => requireScope(user.id, id)));
 
-    for (const scope of scopes) {
-      const row = await db().query.checkIns.findFirst({
-        where: and(
-          eq(schema.checkIns.squadId, scope.squadId),
-          eq(schema.checkIns.userId, user.id),
-          eq(schema.checkIns.weekOf, weekOf),
-        ),
-      });
-      if (!row) continue;
-      const photos = await db()
-        .select({ key: schema.checkInPhotos.r2Key })
-        .from(schema.checkInPhotos)
-        .where(and(eq(schema.checkInPhotos.checkInId, row.id), eq(schema.checkInPhotos.squadId, scope.squadId)));
-      await deleteKeys(photos.map((p) => p.key));
-      await db().delete(schema.checkIns).where(and(eq(schema.checkIns.id, row.id), eq(schema.checkIns.squadId, scope.squadId)));
-    }
+    // Rows first (the cascade takes photos and reactions), objects after the response.
+    const keys = await Promise.all(
+      scopes.map(async (scope) => {
+        const row = await db().query.checkIns.findFirst({
+          where: and(
+            eq(schema.checkIns.squadId, scope.squadId),
+            eq(schema.checkIns.userId, user.id),
+            eq(schema.checkIns.weekOf, weekOf),
+          ),
+        });
+        if (!row) return [];
+        const photos = await db()
+          .select({ key: schema.checkInPhotos.r2Key })
+          .from(schema.checkInPhotos)
+          .where(and(eq(schema.checkInPhotos.checkInId, row.id), eq(schema.checkInPhotos.squadId, scope.squadId)));
+        await db().delete(schema.checkIns).where(and(eq(schema.checkIns.id, row.id), eq(schema.checkIns.squadId, scope.squadId)));
+        return photos.map((p) => p.key);
+      }),
+    );
+    purgeLater({ keys: keys.flat() });
   } catch (err) {
     return failure(err);
   }

@@ -100,7 +100,11 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
 - **Deleting a check-in** (the button under Save, for one posted to the wrong week) removes its
   photos, weight, note and reactions for that week. Only the owner can delete it; nobody else in
   the squad can. Copies shared to other squads are listed with a tick each and deleted too unless
-  unticked. `deleteCheckIn` deletes the R2 objects before the rows, like every other delete.
+  unticked. The form clears and the sheet closes at once; if the server refuses, both come back
+  with the reason. `deleteCheckIn` deletes the rows, then `purgeLater` removes the R2 objects
+  after the response, like every other delete — nothing can reach an object once its row is
+  gone, because photos leave only through `/api/photos/<id>`. A purge that still fails after
+  three tries is logged and leaves an unreachable object behind.
 - **A squad-mate's history opens week by week.** On their page (from Home ▸ "Tap someone to see
   their progress" or the feed), each check-in opens its photos, weight and note, and a photo opens
   full screen in the same `PhotoViewer` the feed uses (`src/components/ui/photo-viewer.tsx`). It

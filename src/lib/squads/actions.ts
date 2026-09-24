@@ -11,7 +11,7 @@ import { db, schema } from "@/lib/db";
 import { ACTIVE_SQUAD_COOKIE, AccessError, isUuid, requireScope, requireUser, scopeFor } from "./access";
 import { leave } from "./leave";
 import { memberPrefix, squadPrefix } from "@/lib/storage/keys";
-import { deletePrefix } from "@/lib/storage/r2";
+import { purgeLater } from "@/lib/storage/purge";
 import { sendToUsers } from "@/lib/push/send";
 
 export type SquadActionResult = { ok: true } | { ok: false; error: string };
@@ -156,7 +156,7 @@ export async function leaveSquad(squadId: string, successorId?: string): Promise
   try {
     const user = await requireUser();
     const scope = await requireScope(user.id, squadId);
-    await leave(scope, successorId);
+    purgeLater({ prefixes: [await leave(scope, successorId)] });
   } catch (err) {
     return failure(err);
   }
@@ -170,10 +170,10 @@ export async function removeMember(squadId: string, memberId: string): Promise<S
     const scope = await requireScope(user.id, squadId);
     if (scope.role !== "owner") throw new AccessError("Only the squad owner can remove people.");
     if (!isUuid(memberId) || memberId === user.id) throw new AccessError("You can't remove yourself.");
-    await deletePrefix(memberPrefix(scope.squadId, memberId));
     await db()
       .delete(schema.squadMembers)
       .where(and(eq(schema.squadMembers.squadId, scope.squadId), eq(schema.squadMembers.userId, memberId)));
+    purgeLater({ prefixes: [memberPrefix(scope.squadId, memberId)] });
   } catch (err) {
     return failure(err);
   }
@@ -181,14 +181,17 @@ export async function removeMember(squadId: string, memberId: string): Promise<S
   return { ok: true };
 }
 
-/** Deletes the squad, every check-in and reaction in it, and every photo under its prefix. */
+/**
+ * Deletes the squad and, by cascade, every check-in and reaction in it; the photos under its
+ * prefix go from R2 after the response.
+ */
 export async function deleteSquad(squadId: string): Promise<SquadActionResult> {
   try {
     const user = await requireUser();
     const scope = await requireScope(user.id, squadId);
     if (scope.role !== "owner") throw new AccessError("Only the squad owner can delete it.");
-    await deletePrefix(squadPrefix(scope.squadId));
     await db().delete(schema.squads).where(eq(schema.squads.id, scope.squadId));
+    purgeLater({ prefixes: [squadPrefix(scope.squadId)] });
   } catch (err) {
     return failure(err);
   }
