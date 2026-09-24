@@ -57,7 +57,7 @@ Set `VAPID_SUBJECT` to `mailto:` plus your email. Without these, the app works a
 
 Import the repo, add every variable from `.env.example` (plus a random `CRON_SECRET`) in
 **Settings → Environment Variables**, and deploy. `vercel.json` pins functions to Singapore
-(next to Neon) and schedules the two Sunday reminders.
+(next to Neon) and schedules the two Sunday reminders and the daily clean-up of abandoned drafts.
 
 ## Sharing it with friends
 

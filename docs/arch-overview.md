@@ -8,6 +8,7 @@ Android, with no app store.
 > Related: [arch-squads-and-isolation.md](./arch-squads-and-isolation.md) (how squads are kept apart) ·
 > [arch-checkins-and-photos.md](./arch-checkins-and-photos.md) (the weekly check-in) ·
 > [arch-notifications.md](./arch-notifications.md) (push and Sunday reminders) ·
+> [arch-accounts-and-sessions.md](./arch-accounts-and-sessions.md) (sign-out, sign out everywhere, delete account) ·
 > [design-system.md](./design-system.md)
 
 ---
@@ -22,7 +23,7 @@ Android, with no app store.
 │                          │           │ /api/checkins/photos (upload) │      users, squads, check-ins, avatars
 │                          │◀── push ──│ /api/photos/[id]  (302 →)     │──▶ Cloudflare R2 (private bucket)
 │                          │           │ /api/avatars/[userId] (bytes) │      squads/<squad>/<user>/…
-└──────────────────────────┘           │ /api/cron/sunday  (Vercel Cron)│
+└──────────────────────────┘           │ /api/cron/*  (Vercel Cron)    │
                                        └───────────────────────────────┘
 ```
 
@@ -36,7 +37,7 @@ Android, with no app store.
 | Database | Neon Postgres + Drizzle ORM (WebSocket driver) | Transactions for squad creation; free tier |
 | Photos | Cloudflare R2 via the S3 API | 10 GB free, no egress fees |
 | Push | Web Push (VAPID) via `web-push` | iOS 16.4+ once installed, Android, desktop |
-| Schedules | Vercel Cron | Two Sunday reminders, free on Hobby |
+| Schedules | Vercel Cron | Two Sunday reminders and a daily draft clean-up, free on Hobby |
 | Tests | Vitest, plus `scripts/verify-isolation.ts` against the real database | |
 
 ## 3. Directory map
@@ -44,12 +45,13 @@ Android, with no app store.
 | Path | Owns |
 | --- | --- |
 | `src/app/page.tsx` | Onboarding + Google sign-in |
-| `src/lib/auth/actions.ts` | Switch Google account (forces Google's account chooser) and sign out — from Find your squad, Profile and invite links |
+| `src/lib/auth/actions.ts` | Switch Google account (forces Google's account chooser) — from Find your squad, Profile and invite links |
+| `src/lib/auth/account.ts`, `src/app/api/session/signout/` | Delete account; sign out and sign out everywhere — see `arch-accounts-and-sessions.md` |
 | `src/lib/auth/profile.ts` | Change your display name from Profile |
 | `src/app/(app)/` | Home, Progress, Squad, Profile — the bottom-nav shell |
 | `src/app/(flow)/` | Check-in — a focused screen with a back bar |
 | `src/app/welcome`, `src/app/join/[code]` | Create / join a squad; invite links |
-| `src/app/api/` | Auth, photo upload, photo read, profile pictures, Sunday cron |
+| `src/app/api/` | Auth, sign-out, photo upload, photo read, profile pictures, Sunday reminders and draft clean-up crons |
 | `src/lib/squads/access.ts` | **The gate**: `SquadScope`, `appContext`, `requireScope` |
 | `src/lib/squads/actions.ts` | Create, ask to join, let in / decline, switch, leave, remove, delete, rename, new code |
 | `src/lib/squads/requests.ts` | Join requests: the owner's queue, and the squads you are waiting on |
@@ -73,7 +75,7 @@ Android, with no app store.
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google OAuth client |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | Photo storage |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web Push; optional — without them push is off |
-| `CRON_SECRET` | Bearer token Vercel Cron sends to `/api/cron/sunday` |
+| `CRON_SECRET` | Bearer token Vercel Cron sends to `/api/cron/sunday` and `/api/cron/cleanup` |
 
 ## 5. Commands
 
@@ -99,4 +101,9 @@ Android, with no app store.
 - **No offline mode.** The service worker does not cache pages; opening the app offline shows
   the browser's offline page.
 - **Vercel Hobby cron fires within the hour**, not on the minute.
+- **You stay signed in for 30 days after you last opened the app.** "Sign out everywhere" on
+  Profile ends every session at once, for a lost phone. Signing out also wipes the app's cache
+  on this phone.
+- **A copied photo link works for up to 10 minutes.** Photos are served by redirect to a signed
+  R2 URL so they cost no Vercel bandwidth; the URL is kept short-lived instead. See `arch-accounts-and-sessions.md`.
 - **iOS push needs the app on the Home Screen** (iOS 16.4+). In Safari tabs it cannot work.

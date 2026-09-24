@@ -12,7 +12,7 @@ import { requireEnv } from "@/lib/env";
 /**
  * Cloudflare R2 through its S3 API. The bucket is private: nothing in it has a public URL.
  * Photos reach a browser only through `/api/photos/<id>`, which checks squad membership and
- * then redirects to a short-lived signed URL.
+ * then redirects to a signed URL that lasts minutes.
  */
 let client: S3Client | null = null;
 
@@ -75,19 +75,25 @@ export async function deletePrefix(prefix: string): Promise<void> {
   } while (token);
 }
 
-const SIGNING_BUCKET_MS = 60 * 60 * 1000;
-const SIGNED_URL_TTL_SECONDS = 2 * 60 * 60;
+const SIGNING_BUCKET_MS = 5 * 60 * 1000;
+const SIGNED_URL_TTL_SECONDS = 10 * 60;
+/** How long `/api/photos/<id>` may cache its redirect: always less than the URL has left. */
+export const PHOTO_REDIRECT_MAX_AGE = 4 * 60;
 
 /**
- * The signature is floored to the hour so the same photo gets a byte-identical URL for an
- * hour and the browser can reuse the image it already downloaded. The URL still expires
- * within two hours, so a copied link stops working soon after.
+ * A short-lived link to one object. The signature is floored to 5 minutes, so the same photo
+ * gets a byte-identical URL for that long and the phone can reuse the image it already has;
+ * the URL expires 10 minutes after that floor, so a copied link dies within 10 minutes.
+ *
+ * The response carries `Cache-Control: private, max-age=300` (overriding the year stored on
+ * the object), because R2's copy of a photo sits in the phone's cache under R2's origin,
+ * where signing out's `Clear-Site-Data` can't reach it. Keeping it briefly keeps that short.
  */
 export async function signedGetUrl(key: string, now = Date.now()): Promise<string> {
   const signingDate = new Date(Math.floor(now / SIGNING_BUCKET_MS) * SIGNING_BUCKET_MS);
   return getSignedUrl(
     s3(),
-    new GetObjectCommand({ Bucket: bucket(), Key: key, ResponseContentDisposition: "inline" }),
+    new GetObjectCommand({ Bucket: bucket(), Key: key, ResponseContentDisposition: "inline", ResponseCacheControl: "private, max-age=300" }),
     { expiresIn: SIGNED_URL_TTL_SECONDS, signingDate },
   );
 }

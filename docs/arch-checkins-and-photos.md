@@ -11,9 +11,9 @@ posted to a squad for one week.
 ## 1. The shape
 
 ```
-pick photo ─▶ edit on phone ─▶ compress on phone ─▶ POST /api/checkins/photos ─▶ R2 put ─▶ draft row + photo row
-  (each pose)   (crop 3:4, turn,  (1600px JPEG, EXIF gone)
-                 emoji burned in)
+take photo ─▶ edit on phone ─▶ compress on phone ─▶ POST /api/checkins/photos ─▶ R2 put ─▶ draft row + photo row
+(in-app camera, (crop 3:4, turn,  (1600px JPEG, EXIF gone)
+ or library)     emoji burned in)
 
 tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─▶ push to the others
                         └─▶ "Also share to" squads: copy objects + rows into each
@@ -24,12 +24,15 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
 | Concern | File |
 | --- | --- |
 | Week keys, editable window | `src/lib/dates.ts` (`weekKeyFor`, `EDITABLE_WEEKS`) |
+| In-app camera | `src/components/ui/camera.tsx` |
 | Editing (crop, zoom, turn, emoji) | `src/components/ui/image-editor.tsx`, `src/lib/client/edit-image.ts` |
 | Compression | `src/lib/client/compress.ts` |
 | Upload | `src/app/api/checkins/photos/route.ts`, `src/lib/checkins/write.ts` |
 | Save / delete / react | `src/lib/checkins/actions.ts` |
 | Feed, timeline (oldest first), squad progress | `src/lib/checkins/queries.ts` |
 | Serving a photo | `src/app/api/photos/[id]/route.ts`, `signedGetUrl` in `src/lib/storage/r2.ts` |
+| Pose outlines in the camera | `src/components/checkin/pose-guide.tsx` |
+| Abandoned drafts | `src/lib/checkins/cleanup.ts`, `src/app/api/cron/cleanup/route.ts` |
 | Screens | `src/components/checkin/`, `src/components/feed/`, `src/components/progress/` |
 
 ## 3. How it behaves
@@ -45,27 +48,55 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
   start on the chips or inside the photo viewer are left to them.
 - **Photos upload the moment they are picked**, so a slow connection is spent while you type the
   note. Until you save, the check-in is a draft that only you can see.
+- **An abandoned draft is deleted after a week.** A daily job (03:00 IST, `/api/cron/cleanup`)
+  deletes every unsaved check-in whose last upload is over 7 days old, photos first. So a photo
+  taken and never posted doesn't sit in R2 for good. The job is not scoped to a squad; it only
+  ever touches unsaved rows by age, and re-checks the age as it deletes, so a draft being
+  uploaded to at 03:00 is left alone.
 - **Uploads go through the server, not presigned PUTs.** The bucket needs no CORS rule, and the
   key is always chosen by the server inside your own prefix. The body limit is 4 MB (Vercel's is
   4.5 MB); the phone sends about 1 MB.
 - **The server trusts the bytes, not the label.** `sniffImageType` accepts JPEG, PNG and WebP
   magic bytes only.
-- **Every picked photo opens in the editor first** (`ImageEditor`): drag and pinch to crop and
+- **Tapping a pose opens the in-app camera, and its photos never reach the gallery.** `Camera`
+  reads the live stream from `getUserMedia` and draws the shutter frame into a canvas, cropped to
+  the 3:4 viewfinder; the JPEG lives only in memory until it uploads. It is not the OS camera
+  (`<input capture>`), because on some Android camera apps that saves a copy to the gallery. A
+  knee-up outline of the pose (`PoseGuide`: front and back share one, side is a profile) fills
+  the viewfinder from head to knees, so everyone frames their photos the same way week to week.
+  It is only a guide and is not in the photo. There is a
+  self-timer (off, 3 s, 10 s) for setting the phone down, and a front/back flip that the phone
+  remembers. The front camera saves mirrored, as the preview shows it. The camera is released on
+  close, on capture and whenever the app goes to the background. If access is refused or there is
+  no camera, it says so and offers the library; the library button is in the camera too.
+  Cancelling the editor after a shot goes back to the camera to retake it.
+- **Every photo opens in the editor first** (`ImageEditor`): drag and pinch to crop and
   zoom, turn it a quarter at a time, and drop emoji over anything — usually a face — you would
   rather the squad not see. Check-in photos crop to 3:4, so the three poses line up in Compare;
   profile pictures crop to a square behind a round guide. "Done" with no changes still crops.
 - **An emoji cover is permanent, not a layer.** `renderEdit` draws the photo and the emoji into
   one canvas on the phone and uploads only that JPEG, so the uncovered original never reaches the
   server, R2 or anyone in the squad. Nothing can lift the emoji off later; to change it, pick the
-  photo again. The unedited file stays in the phone's own gallery only.
+  photo again. A library photo's unedited original stays in the phone's own gallery; a camera shot has no
+  original anywhere.
 - **Location never leaves the phone.** Compression redraws the photo on a canvas, which drops
   EXIF including GPS.
 - **JPEG, not WebP**, because older iOS Safari silently produces PNG when asked for WebP.
 - **Replacing a pose** writes the new row first and deletes the old object after, so a failure
   leaves an orphaned object rather than a broken photo.
-- **Photos are served by redirect.** `/api/photos/<id>` checks membership, then 302s to a signed
-  R2 URL. The signature is floored to the hour so the browser can cache the image; it expires
-  within two hours, so a copied link stops working soon after.
+- **Photos are served by a redirect to a link that lasts minutes.** `/api/photos/<id>` checks
+  membership, then 302s to a signed R2 URL, so photo bytes come from R2 (free egress) and never
+  count against Vercel's bandwidth. A signed URL works for anyone holding it, so it is kept
+  short: the signature is floored to 5 minutes (the same photo gets the same URL for that long,
+  so the phone reuses what it downloaded) and expires 10 minutes after that floor. A copied link
+  is dead within 10 minutes. The redirect itself is cached for 4 minutes, always less than the
+  URL has left. We tried streaming the bytes through the app instead, which makes a copied link
+  worthless at once, and went back: it spends Vercel's free bandwidth on every photo view, and a
+  squad-mate who wants to share a photo can screenshot it anyway.
+- **The phone keeps R2's copy of a photo for 5 minutes, not a year.** The signed URL overrides
+  the object's stored `Cache-Control` with `private, max-age=300`. Signing out's
+  `Clear-Site-Data` only reaches the app's own origin, not R2's, so the short lifetime is what
+  keeps a shared phone from serving old photos.
 - **Deleting a check-in** (the button under Save, for one posted to the wrong week) removes its
   photos, weight, note and reactions for that week. Only the owner can delete it; nobody else in
   the squad can. Copies shared to other squads are listed with a tick each and deleted too unless
