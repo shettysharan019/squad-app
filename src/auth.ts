@@ -24,8 +24,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             target: schema.users.googleSub,
             set: { email, image },
           })
-          .returning({ id: schema.users.id });
+          .returning({ id: schema.users.id, sessionEpoch: schema.users.sessionEpoch });
         token.uid = row.id;
+        token.epoch = row.sessionEpoch;
       }
       return token;
     },

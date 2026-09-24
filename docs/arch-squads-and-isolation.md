@@ -52,7 +52,8 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
   independent: editing, deleting or leaving one never touches the other.
 - **A squad-mate's page shows only this squad.** `/squad/member/[userId]` reads through the
   active scope, so someone you share two squads with shows only the active squad's history.
-- **Leaving deletes what you posted there.** `leaveSquad` deletes `squads/<squad>/<you>/` from
+- **Leaving deletes what you posted there.** `leave` (`src/lib/squads/leave.ts`, used by the
+  Leave button and by deleting your account) deletes `squads/<squad>/<you>/` from
   R2, then the membership row; the composite FKs cascade your check-ins, photos and reactions
   in that squad. The squad itself carries on for everyone else. Removing a member (owner only)
   does the same for them. Deleting a squad deletes `squads/<squad>/` and the squad row.

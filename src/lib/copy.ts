@@ -27,6 +27,22 @@ export const copy = {
     stickerHint: "Drag the emoji to move it, pinch or use the slider to resize.",
     unreadable: "That file isn't a photo we can read. Try another one.",
   },
+  account: {
+    everywhereHint: "Lost a phone? This signs out every device, this one included.",
+    delete: "Delete account",
+    deleteTitle: "Delete your account?",
+    deleteBody: [
+      "Every photo, weight, note and reaction you've posted, in every squad, is deleted for good. So are your profile picture and notifications.",
+      "Squads you own pass to whoever joined longest ago. A squad with only you in it is deleted.",
+      "You can sign in with Google again later, but you'll start from nothing.",
+    ],
+  },
+  camera: {
+    hint: "Line up with the outline. Nothing is saved to your phone.",
+    denied: "Camera access is off for Squad. Turn it on in your browser settings, or pick a photo instead.",
+    unavailable: "No camera we can use here. Pick a photo instead.",
+    failed: "Couldn't take that photo. Try again.",
+  },
   requests: {
     ownerHint: "Only people you let in can see the squad's photos.",
     approveBody: "Once in, they see every check-in and photo in the squad, past weeks included. You can remove them later from Profile.",

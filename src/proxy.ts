@@ -7,8 +7,8 @@ import { authConfig } from "@/lib/auth/auth.config";
 // and route through `src/lib/squads/access.ts`.
 const { auth } = NextAuth(authConfig);
 
-/** Reachable signed out: the onboarding screen, invite links and the cron endpoints. */
-const PUBLIC_PREFIXES = ["/join/", "/api/auth", "/api/cron/"];
+/** Reachable signed out: the onboarding screen, invite links, sign-out and the cron endpoints. */
+const PUBLIC_PREFIXES = ["/join/", "/api/auth", "/api/session/", "/api/cron/"];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;

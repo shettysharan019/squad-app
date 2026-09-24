@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { auth, signIn } from "@/auth";
+import { signIn } from "@/auth";
+import { currentUser } from "@/lib/squads/access";
 import { AppFrame } from "@/components/ui/layout";
 import { SquadArt, Wordmark } from "@/components/ui/brand";
 import { Button } from "@/components/ui/primitives";
@@ -16,8 +17,10 @@ function safeCallback(value: string | string[] | undefined): string {
 export default async function Onboarding({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
   const callback = safeCallback(params.callbackUrl);
-  const session = await auth();
-  if (session?.user?.id) redirect(callback);
+  // The same check every other page makes, not just "is there a cookie": a cookie for a
+  // deleted account or a signed-out-everywhere session would otherwise bounce between here
+  // and /home forever.
+  if (await currentUser()) redirect(callback);
 
   async function start() {
     "use server";

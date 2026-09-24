@@ -1,6 +1,6 @@
 "use server";
 
-import { signIn, signOut } from "@/auth";
+import { signIn } from "@/auth";
 
 /** Only same-site paths, so a crafted form cannot bounce a sign-in elsewhere. */
 function samePath(value: FormDataEntryValue | null): string {
@@ -15,8 +15,4 @@ function samePath(value: FormDataEntryValue | null): string {
  */
 export async function switchAccount(form: FormData): Promise<void> {
   await signIn("google", { redirectTo: samePath(form.get("redirectTo")) }, { prompt: "select_account" });
-}
-
-export async function signOutToStart(): Promise<void> {
-  await signOut({ redirectTo: "/" });
 }

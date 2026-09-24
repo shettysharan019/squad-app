@@ -39,6 +39,11 @@ export const users = pgTable("users", {
   email: text("email").notNull(),
   name: text("name").notNull(),
   image: text("image"),
+  /**
+   * Stamped into the session at sign-in. "Sign out everywhere" bumps it, and every request
+   * compares the two (`currentUser`), so every existing session stops working at once.
+   */
+  sessionEpoch: integer("session_epoch").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

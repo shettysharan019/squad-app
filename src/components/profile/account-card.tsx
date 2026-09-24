@@ -1,5 +1,5 @@
 import { LogOut, RefreshCw } from "lucide-react";
-import { signOutToStart, switchAccount } from "@/lib/auth/actions";
+import { switchAccount } from "@/lib/auth/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, Card } from "@/components/ui/primitives";
 
@@ -39,7 +39,7 @@ export function AccountCard({
               Switch account
             </Button>
           </form>
-          <form action={signOutToStart}>
+          <form method="post" action="/api/session/signout">
             <Button type="submit" variant="danger" className="w-full">
               <LogOut className="size-[18px]" strokeWidth={1.75} aria-hidden />
               Sign out

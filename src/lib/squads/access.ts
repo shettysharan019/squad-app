@@ -32,12 +32,18 @@ export class AccessError extends Error {
 
 export const ACTIVE_SQUAD_COOKIE = "squad_active";
 
+/**
+ * The signed-in user, or null. A valid cookie is not enough: the account must still exist
+ * (it may have been deleted) and the session must be from the current epoch ("Sign out
+ * everywhere" bumps it). Sessions from before epochs existed count as epoch 0.
+ */
 export const currentUser = cache(async (): Promise<AppUser | null> => {
   const session = await auth();
   const id = session?.user?.id;
   if (!id) return null;
   const row = await db().query.users.findFirst({ where: eq(schema.users.id, id) });
-  return row ? { id: row.id, name: row.name, email: row.email, image: row.image } : null;
+  if (!row || row.sessionEpoch !== (session.user.epoch ?? 0)) return null;
+  return { id: row.id, name: row.name, email: row.email, image: row.image };
 });
 
 export async function requireUser(): Promise<AppUser> {

@@ -8,11 +8,14 @@ import Google from "next-auth/providers/google";
 export const authConfig = {
   providers: [Google],
   pages: { signIn: "/", error: "/" },
-  session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 90 },
+  // 30 days since you last opened the app: each visit rolls it forward (Auth.js re-issues the
+  // cookie at most once a day), so only a phone left unused for a month signs out on its own.
+  session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 30 },
   trustHost: true,
   callbacks: {
     async session({ session, token }) {
       if (token.uid) session.user.id = token.uid as string;
+      session.user.epoch = typeof token.epoch === "number" ? token.epoch : 0;
       return session;
     },
   },

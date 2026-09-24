@@ -20,7 +20,10 @@ before UI work, `document-change` before committing a capability, `commit-change
    to `squad_members`, with `ON DELETE CASCADE`. Add a refusal case to `scripts/verify-isolation.ts`.
 3. **R2 keys are `squads/<squadId>/<userId>/…`, chosen by the server.** No object is shared between
    squads; sharing copies. Delete objects before the rows that point at them.
-4. **Photos reach the browser only via `/api/photos/<id>`.** Never render an R2 key or signed URL.
+4. **Photos reach the browser only via `/api/photos/<id>`.** Never render an R2 key or signed URL; the
+   route checks membership, then redirects to a signed URL that dies within 10 minutes.
    Profile pictures reach it only via `/api/avatars/<userId>`, which checks the viewer shares a squad.
 5. **Every date is IST through `src/lib/dates.ts`**; weeks are keyed by their Sunday as `YYYY-MM-DD`.
 6. **Push payloads carry no photos or weights** — lock screens are public.
+7. **Every request goes through `currentUser`**, which checks the account still exists and the
+   session's epoch is current. Never trust `auth()` alone for anything past the proxy.

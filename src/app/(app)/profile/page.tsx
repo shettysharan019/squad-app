@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { asc, eq, inArray } from "drizzle-orm";
-import { LogOut, Plus, RefreshCw } from "lucide-react";
-import { signOutToStart, switchAccount } from "@/lib/auth/actions";
+import { Plus, RefreshCw } from "lucide-react";
+import { switchAccount } from "@/lib/auth/actions";
+import { AccountActions } from "@/components/profile/account-actions";
 import { appContext } from "@/lib/squads/access";
 import { db, schema } from "@/lib/db";
 import { AppFrame, ScreenTitle } from "@/components/ui/layout";
@@ -81,11 +82,7 @@ export default async function ProfilePage() {
             <RefreshCw className="size-5" aria-hidden /> Switch Google account
           </button>
         </form>
-        <form action={signOutToStart}>
-          <button className="flex items-center gap-2 py-2 text-[15px] font-medium text-danger">
-            <LogOut className="size-5" aria-hidden /> Sign out
-          </button>
-        </form>
+        <AccountActions />
       </div>
     </AppFrame>
   );
