@@ -66,6 +66,8 @@ All in `src/components/ui/`.
 | `StatTile` | `surface-2` tile, coloured icon, big value, caption. Rail scrolls horizontally with the next tile clipped. |
 | `Sheet` | Bottom sheet over a dim backdrop; used for the squad switcher. |
 | `ConfirmSheet` | A `Sheet` that asks before anything irreversible: what goes, what stays, then a full-width confirm and a Cancel. Destructive confirms are `bg-danger` (the one filled red button); actions that delete things for other people add `typeToConfirm`. Never `window.confirm`. |
+| `PoseGuide` | Knee-up line outline of a pose (front and back share one; side is a profile), zoomed so the frame ends just above the knees. In the camera at `white/70`, 2px; in an empty check-in slot at `muted`, 1.25px. |
+| `Camera` | Full-screen `ink` camera, the same shell as `ImageEditor`: Close / title / self-timer bar, a rounded 3:4 viewfinder filled head-to-knee by the pose's `PoseGuide` outline at `white/70` with a faint dark shadow (so it reads on light walls), and Library · shutter · Flip across the bottom. The shutter turns into a square while the timer counts, and a tap cancels it. Refused access shows the reason and a white "Choose a photo" button. |
 | `ImageEditor` | Full-screen `ink` editor opened after picking a photo: Cancel / title / Done bar, the crop frame with the rest dimmed, a zoom (or emoji size) slider, and Rotate · Emoji · Reset tools with icon over label. Selected emoji show a dashed white outline, not only a colour. |
 | `TopBar` | Back chevron left, optional text action right ("Save"). |
 | `ScreenTitle` | Screen heading and `ink-soft` subtitle, with an optional `action` top right. On Home, Progress, Squad and Profile that action is the squad switcher, so it sits in the same corner everywhere. |

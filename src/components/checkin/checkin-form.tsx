@@ -14,7 +14,8 @@ import { WeekChips } from "@/components/ui/segmented";
 import { Button, ErrorText, Field, inputClass } from "@/components/ui/primitives";
 import { ConfirmSheet } from "@/components/ui/confirm-sheet";
 import { ImageEditor } from "@/components/ui/image-editor";
-import { Silhouette } from "./silhouette";
+import { Camera } from "@/components/ui/camera";
+import { PoseGuide } from "./pose-guide";
 
 const POSES: { pose: Pose; label: string }[] = [
   { pose: "front", label: "Front" },
@@ -309,7 +310,9 @@ function PhotoSlot({
   onClear: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  const [editing, setEditing] = useState<File | null>(null);
+  const [camera, setCamera] = useState(false);
+  // Where the photo being edited came from: cancelling a camera shot goes back to retake it.
+  const [editing, setEditing] = useState<{ file: File; fromCamera: boolean } | null>(null);
   const image = slot.state === "done" ? slot.url : slot.state === "empty" ? null : slot.preview;
 
   return (
@@ -317,7 +320,7 @@ function PhotoSlot({
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-card)] bg-surface-2">
         <button
           type="button"
-          onClick={() => (slot.state === "error" ? onPick(slot.file, slot.preview) : input.current?.click())}
+          onClick={() => (slot.state === "error" ? onPick(slot.file, slot.preview) : setCamera(true))}
           disabled={slot.state === "uploading"}
           aria-label={slot.state === "error" ? `Retry ${label} photo` : `${image ? "Replace" : "Add"} ${label} photo`}
           className="absolute inset-0 flex items-center justify-center"
@@ -326,7 +329,7 @@ function PhotoSlot({
             // eslint-disable-next-line @next/next/no-img-element -- auth-gated URL; next/image can't forward the session cookie
             <img src={image} alt="" className={cn("size-full object-cover", slot.state !== "done" && "opacity-60")} />
           ) : (
-            <Silhouette pose={pose} className="h-[78%] text-muted" />
+            <PoseGuide pose={pose} strokeWidth={1.25} className="absolute inset-0 size-full text-muted" />
           )}
           {slot.state === "empty" ? (
             <span className="absolute bottom-3 flex size-8 items-center justify-center rounded-full bg-surface shadow-sm">
@@ -359,16 +362,36 @@ function PhotoSlot({
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
-            if (file) setEditing(file);
+            if (file) setEditing({ file, fromCamera: false });
           }}
         />
       </div>
-      {editing ? (
-        <ImageEditor
-          file={editing}
+      {camera ? (
+        <Camera
+          title={`${label} photo`}
           aspect={3 / 4}
           maxSide={2000}
-          onCancel={() => setEditing(null)}
+          guide={<PoseGuide pose={pose} className="size-full" />}
+          onClose={() => setCamera(false)}
+          onLibrary={() => {
+            setCamera(false);
+            input.current?.click();
+          }}
+          onCapture={(file) => {
+            setCamera(false);
+            setEditing({ file, fromCamera: true });
+          }}
+        />
+      ) : null}
+      {editing ? (
+        <ImageEditor
+          file={editing.file}
+          aspect={3 / 4}
+          maxSide={2000}
+          onCancel={() => {
+            setCamera(editing.fromCamera);
+            setEditing(null);
+          }}
           onDone={(edited) => {
             setEditing(null);
             onPick(edited, URL.createObjectURL(edited));
