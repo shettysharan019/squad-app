@@ -45,6 +45,8 @@ async function main() {
     await q("insert into join_requests (squad_id, user_id) values ($1,$2)", [sB, u1]);
     await mustFail("check-in from someone who has only asked to join", "insert into check_ins (squad_id, user_id, week_of) values ($1,$2,'2026-09-27')", [sB, u1]);
 
+    await mustFail("goal in a squad you're not in", "insert into goals (squad_id, user_id, r2_key, content_type, bytes) values ($1,$2,'g0','image/jpeg',1)", [sB, u1]);
+
     const cA = (await one("insert into check_ins (squad_id, user_id, week_of) values ($1,$2,'2026-09-27') returning id", [sA, u2])).id;
     const cB = (await one("insert into check_ins (squad_id, user_id, week_of) values ($1,$2,'2026-09-27') returning id", [sB, u2])).id;
 
@@ -59,15 +61,18 @@ async function main() {
     await q("insert into check_in_photos (check_in_id, squad_id, user_id, pose, r2_key, content_type, bytes) values ($1,$2,$3,'front','kA','image/jpeg',1)", [cA, sA, u2]);
     await q("insert into check_in_photos (check_in_id, squad_id, user_id, pose, r2_key, content_type, bytes) values ($1,$2,$3,'front','kB','image/jpeg',1)", [cB, sB, u2]);
     await q("insert into reactions (check_in_id, squad_id, user_id, emoji) values ($1,$2,$3,'💪')", [cA, sA, u1]);
+    await q("insert into goals (squad_id, user_id, r2_key, content_type, bytes) values ($1,$2,'gA','image/jpeg',1),($3,$2,'gB','image/jpeg',1)", [sA, u2, sB]);
 
-    // Leaving squad A removes B's check-in, photo and reactions there — and only there.
+    // Leaving squad A removes B's check-in, photo, reactions and goal there — and only there.
     await q("delete from squad_members where squad_id = $1 and user_id = $2", [sA, u2]);
     const leftA = (await one("select count(*)::int n from check_ins where squad_id = $1 and user_id = $2", [sA, u2])).n;
     const keptB = (await one("select count(*)::int n from check_in_photos where squad_id = $1", [sB])).n;
     const reactionsA = (await one("select count(*)::int n from reactions where check_in_id = $1", [cA])).n;
-    if (leftA === 0 && reactionsA === 0 && keptB === 1) console.log("✓ leaving a squad cascades there and nowhere else");
+    const goalA = (await one("select count(*)::int n from goals where squad_id = $1 and user_id = $2", [sA, u2])).n;
+    const goalB = (await one("select count(*)::int n from goals where squad_id = $1 and user_id = $2", [sB, u2])).n;
+    if (leftA === 0 && reactionsA === 0 && keptB === 1 && goalA === 0 && goalB === 1) console.log("✓ leaving a squad cascades there and nowhere else");
     else {
-      console.error(`✗ cascade: leftA=${leftA} reactionsA=${reactionsA} keptB=${keptB}`);
+      console.error(`✗ cascade: leftA=${leftA} reactionsA=${reactionsA} keptB=${keptB} goalA=${goalA} goalB=${goalB}`);
       failures++;
     }
   } finally {

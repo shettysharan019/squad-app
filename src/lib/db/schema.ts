@@ -24,9 +24,10 @@ import {
  *   check_in_photos (check_in_id, squad_id) → check_ins (a photo is in its check-in's squad)
  *   reactions (check_in_id, squad_id)  → check_ins      (a reaction is in its check-in's squad)
  *   reactions (squad_id, user_id)      → squad_members  (only members react)
+ *   goals (squad_id, user_id)          → squad_members  (a goal exists only for a member)
  *
- * Removing a membership therefore cascades away that person's check-ins, photos and
- * reactions in that squad and nowhere else. R2 objects are deleted by the app before the
+ * Removing a membership therefore cascades away that person's check-ins, photos, reactions
+ * and goal in that squad and nowhere else. R2 objects are deleted by the app before the
  * membership row goes — see `src/lib/squads/actions.ts`.
  */
 
@@ -175,6 +176,35 @@ export const reactions = pgTable(
     }).onDelete("cascade"),
     foreignKey({
       name: "reactions_member_fk",
+      columns: [t.squadId, t.userId],
+      foreignColumns: [squadMembers.squadId, squadMembers.userId],
+    }).onDelete("cascade"),
+  ],
+);
+
+/**
+ * The picture a member is working toward — a physique they want, or an old photo of
+ * themselves — with an optional caption. One per member per squad, visible to that squad
+ * only, like a check-in. The id changes whenever the photo does, so a cached
+ * `/api/photos/<id>` redirect never shows the old picture.
+ */
+export const goals = pgTable(
+  "goals",
+  {
+    id: uuid("id").notNull().unique().defaultRandom(),
+    squadId: uuid("squad_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    r2Key: text("r2_key").notNull().unique(),
+    contentType: text("content_type").notNull(),
+    bytes: integer("bytes").notNull(),
+    caption: text("caption"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.squadId, t.userId] }),
+    foreignKey({
+      name: "goals_member_fk",
       columns: [t.squadId, t.userId],
       foreignColumns: [squadMembers.squadId, squadMembers.userId],
     }).onDelete("cascade"),

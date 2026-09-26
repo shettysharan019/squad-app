@@ -7,6 +7,7 @@ Android, with no app store.
 
 > Related: [arch-squads-and-isolation.md](./arch-squads-and-isolation.md) (how squads are kept apart) ·
 > [arch-checkins-and-photos.md](./arch-checkins-and-photos.md) (the weekly check-in) ·
+> [arch-goals.md](./arch-goals.md) (goal photos) ·
 > [arch-notifications.md](./arch-notifications.md) (push and Sunday reminders) ·
 > [arch-accounts-and-sessions.md](./arch-accounts-and-sessions.md) (sign-out, sign out everywhere, delete account) ·
 > [design-system.md](./design-system.md)
@@ -20,7 +21,7 @@ Android, with no app store.
 ┌──────────────────────────┐   HTTPS   ┌───────────────────────────────┐
 │ React UI                 │──────────▶│ proxy.ts  (JWT cookie check)  │
 │ sw.js  (push only)       │           │ pages / server actions        │──▶ Neon Postgres (Singapore)
-│                          │           │ /api/checkins/photos (upload) │      users, squads, check-ins, avatars
+│                          │           │ /api/{checkins/photos,goals}  │      users, squads, check-ins, goals, avatars
 │                          │◀── push ──│ /api/photos/[id]  (302 →)     │──▶ Cloudflare R2 (private bucket)
 │                          │           │ /api/avatars/[userId] (bytes) │      squads/<squad>/<user>/…
 └──────────────────────────┘           │ /api/cron/*  (Vercel Cron)    │
@@ -51,11 +52,12 @@ Android, with no app store.
 | `src/app/(app)/` | Home, Progress, Squad, Profile — the bottom-nav shell |
 | `src/app/(flow)/` | Check-in — a focused screen with a back bar |
 | `src/app/welcome`, `src/app/join/[code]` | Create / join a squad; invite links |
-| `src/app/api/` | Auth, sign-out, photo upload, photo read, profile pictures, Sunday reminders and draft clean-up crons |
+| `src/app/api/` | Auth, sign-out, photo and goal upload, photo read, profile pictures, Sunday reminders and draft clean-up crons |
 | `src/lib/squads/access.ts` | **The gate**: `SquadScope`, `appContext`, `requireScope` |
 | `src/lib/squads/actions.ts` | Create, ask to join, let in / decline, switch, leave, remove, delete, rename, new code |
 | `src/lib/squads/requests.ts` | Join requests: the owner's queue, and the squads you are waiting on |
 | `src/lib/checkins/` | Queries (`queries.ts`), writes (`write.ts`), actions (`actions.ts`) |
+| `src/lib/goals/` | Goal photos: read (`goalFor`), the photo route's access check, set and remove — see `arch-goals.md` |
 | `src/lib/avatars/` | Profile pictures: read access check, set, remove |
 | `src/lib/client/` | On-phone photo work before upload: editing (crop, turn, emoji) and compression |
 | `src/lib/storage/` | R2 client, key layout, image sniffing |

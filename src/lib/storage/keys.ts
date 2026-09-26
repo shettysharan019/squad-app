@@ -32,6 +32,13 @@ export function photoKey(squadId: string, userId: string, weekOf: string, pose: 
   return `${memberPrefix(squadId, userId)}${weekOf}/${pose}-${random()}.${ext}`;
 }
 
+/** A goal photo: `squads/<squadId>/<userId>/goal/goal-<random>.<ext>`, so leaving the squad takes it too. */
+export function goalKey(squadId: string, userId: string, contentType: string): string {
+  const ext = EXT_BY_TYPE[contentType];
+  if (!ext) throw new Error(`Unsupported image type ${contentType}`);
+  return `${memberPrefix(squadId, userId)}goal/goal-${random()}.${ext}`;
+}
+
 /** Defence in depth: a key is only ever read or copied inside the prefix it belongs to. */
 export function keyBelongsTo(key: string, squadId: string, userId: string): boolean {
   return key.startsWith(memberPrefix(squadId, userId)) && !key.includes("..");

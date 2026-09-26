@@ -4,7 +4,7 @@ A person can be in several squads. Nothing posted in one squad — a row, a phot
 reaction — can be read from, or survive into, another. This is enforced three times over:
 by the type system, by the schema, and by the storage layout.
 
-> Related: [arch-checkins-and-photos.md](./arch-checkins-and-photos.md) · [arch-overview.md](./arch-overview.md)
+> Related: [arch-checkins-and-photos.md](./arch-checkins-and-photos.md) · [arch-goals.md](./arch-goals.md) · [arch-overview.md](./arch-overview.md)
 
 ---
 
@@ -14,12 +14,14 @@ by the type system, by the schema, and by the storage layout.
 users ──< join_requests >── squads        (asked, not yet let in — grants nothing)
 users ──< squad_members >── squads
               │  (squad_id, user_id)  ◀── composite FK, ON DELETE CASCADE
+              ├──────────────▶ goals             PK (squad_id, user_id) — one per member per squad
               ▼
           check_ins (id, squad_id) ──< check_in_photos   FK (check_in_id, squad_id)
                                    ──< reactions         FK (check_in_id, squad_id)
                                                          FK (squad_id, user_id) → squad_members
 
 R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
+     squads/<squadId>/<userId>/goal/goal-<random>.jpg
 ```
 
 ## 2. Where the rules live
@@ -27,7 +29,7 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
 | Layer | File | Guarantee |
 | --- | --- | --- |
 | Type | `src/lib/squads/access.ts` | Queries take a branded `SquadScope`, obtainable only from a membership check |
-| Query | `src/lib/checkins/queries.ts` | Every query filters by `scope.squadId` |
+| Query | `src/lib/checkins/queries.ts`, `src/lib/goals/queries.ts` | Every query filters by `scope.squadId` |
 | Schema | `src/lib/db/schema.ts` | Composite FKs make a cross-squad row impossible to insert |
 | Storage | `src/lib/storage/keys.ts` | One prefix per squad and member; no object is shared by two squads |
 | Read | `src/app/api/photos/[id]/route.ts` | Photo is served only if the viewer's own membership row joins |
@@ -54,7 +56,7 @@ R2:  squads/<squadId>/<userId>/<weekOf>/<pose>-<random>.jpg
   active scope, so someone you share two squads with shows only the active squad's history.
 - **Leaving deletes what you posted there.** `leave` (`src/lib/squads/leave.ts`, used by the
   Leave button and by deleting your account) deletes the membership row; the composite FKs
-  cascade your check-ins, photos and reactions in that squad, and `squads/<squad>/<you>/` goes
+  cascade your check-ins, photos, reactions and goal in that squad, and `squads/<squad>/<you>/` goes
   from R2 after the response (`purgeLater`). The squad itself carries on for everyone else.
   Removing a member (owner only) does the same for them. Deleting a squad deletes the squad row,
   then `squads/<squad>/`. On Profile the squad or member disappears as soon as you confirm; if

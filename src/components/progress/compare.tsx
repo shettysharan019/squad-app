@@ -2,37 +2,56 @@
 
 import { useState } from "react";
 import type { Pose } from "@/lib/db/schema";
-import type { CheckInView } from "@/lib/checkins/queries";
+import type { CheckInView, PhotoView } from "@/lib/checkins/queries";
+import type { GoalView } from "@/lib/goals/queries";
 import { formatDayMonth } from "@/lib/dates";
 import { SegmentedTabs } from "@/components/ui/segmented";
 import { cn } from "@/lib/cn";
 
+/** One side of the comparison: a check-in, or the goal photo (the same for every pose). */
+type Frame = { id: string; label: string; option: string; weightKg: number | null; photo: (pose: Pose) => PhotoView | undefined };
+
+const GOAL_ID = "goal";
+
 /**
- * Before / after for any two check-ins. Slider mode stacks the two photos and reveals the
- * "after" from the left; the handle is a real range input, so it works with a keyboard and
- * a screen reader as well as a thumb.
+ * Before / after for any two check-ins, or a check-in against the goal photo. Slider mode
+ * stacks the two photos and reveals the "after" from the left; the handle is a real range
+ * input, so it works with a keyboard and a screen reader as well as a thumb.
  */
-export function Compare({ checkIns }: { checkIns: CheckInView[] }) {
-  // Oldest first: "before" defaults to the first check-in, "after" to the latest.
-  const withPhotos = checkIns.filter((c) => c.photos.length > 0);
-  const [beforeId, setBeforeId] = useState(withPhotos[0]?.id);
-  const [afterId, setAfterId] = useState(withPhotos[withPhotos.length - 1]?.id);
+export function Compare({ checkIns, goal = null }: { checkIns: CheckInView[]; goal?: GoalView | null }) {
+  // Oldest first: "before" defaults to the first check-in, "after" to the latest — or to the
+  // goal while there is only one check-in to show.
+  const weeks: Frame[] = checkIns
+    .filter((c) => c.photos.length > 0)
+    .map((c) => ({
+      id: c.id,
+      label: formatDayMonth(c.weekOf),
+      option: `${formatDayMonth(c.weekOf)}${c.weightKg != null ? ` · ${c.weightKg} kg` : ""}`,
+      weightKg: c.weightKg,
+      photo: (pose) => c.photos.find((p) => p.pose === pose),
+    }));
+  const frames: Frame[] = goal
+    ? [...weeks, { id: GOAL_ID, label: "Goal", option: "Goal", weightKg: null, photo: (pose) => ({ id: goal.id, pose, url: goal.url }) }]
+    : weeks;
+  const defaultAfter = weeks.length >= 2 ? weeks[weeks.length - 1] : frames[frames.length - 1];
+  const [beforeId, setBeforeId] = useState(frames[0]?.id);
+  const [afterId, setAfterId] = useState(defaultAfter?.id);
   const [pose, setPose] = useState<Pose>("front");
   const [mode, setMode] = useState<"slider" | "side">("slider");
   const [split, setSplit] = useState(50);
 
-  if (withPhotos.length < 2) {
+  if (frames.length < 2) {
     return (
       <p className="rounded-[var(--radius-card)] bg-surface px-5 py-6 text-center text-sm text-ink-soft">
-        After two check-ins with photos, you can compare them here.
+        {goal ? "After your first check-in with photos, you can put it next to your goal here." : "After two check-ins with photos, you can compare them here."}
       </p>
     );
   }
 
-  const before = withPhotos.find((c) => c.id === beforeId) ?? withPhotos[0];
-  const after = withPhotos.find((c) => c.id === afterId) ?? withPhotos[withPhotos.length - 1];
-  const bPhoto = before.photos.find((p) => p.pose === pose);
-  const aPhoto = after.photos.find((p) => p.pose === pose);
+  const before = frames.find((f) => f.id === beforeId) ?? frames[0];
+  const after = frames.find((f) => f.id === afterId) ?? frames[frames.length - 1];
+  const bPhoto = before.photo(pose);
+  const aPhoto = after.photo(pose);
 
   const weekSelect = (value: string, onChange: (id: string) => void, label: string) => (
     <label className="flex flex-1 flex-col gap-1 text-xs text-ink-soft">
@@ -42,10 +61,9 @@ export function Compare({ checkIns }: { checkIns: CheckInView[] }) {
         onChange={(e) => onChange(e.target.value)}
         className="rounded-[var(--radius-control)] border border-line bg-surface px-3 py-2.5 text-[15px] text-ink"
       >
-        {withPhotos.map((c) => (
-          <option key={c.id} value={c.id}>
-            {formatDayMonth(c.weekOf)}
-            {c.weightKg != null ? ` · ${c.weightKg} kg` : ""}
+        {frames.map((f) => (
+          <option key={f.id} value={f.id}>
+            {f.option}
           </option>
         ))}
       </select>
@@ -76,11 +94,11 @@ export function Compare({ checkIns }: { checkIns: CheckInView[] }) {
       ) : mode === "slider" ? (
         <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-card)] bg-surface-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- auth-gated photo URL */}
-          <img src={bPhoto.url} alt={`Before, ${formatDayMonth(before.weekOf)}`} className="absolute inset-0 size-full object-cover" />
+          <img src={bPhoto.url} alt={`Before, ${before.label}`} className="absolute inset-0 size-full object-cover" />
           {/* eslint-disable-next-line @next/next/no-img-element -- auth-gated photo URL */}
           <img
             src={aPhoto.url}
-            alt={`After, ${formatDayMonth(after.weekOf)}`}
+            alt={`After, ${after.label}`}
             className="absolute inset-0 size-full object-cover"
             style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
           />
@@ -89,8 +107,8 @@ export function Compare({ checkIns }: { checkIns: CheckInView[] }) {
               ⇆
             </span>
           </div>
-          <Tag className="left-3">{formatDayMonth(after.weekOf)}</Tag>
-          <Tag className="right-3">{formatDayMonth(before.weekOf)}</Tag>
+          <Tag className="left-3">{after.label}</Tag>
+          <Tag className="right-3">{before.label}</Tag>
           <input
             type="range"
             min={0}
@@ -104,13 +122,13 @@ export function Compare({ checkIns }: { checkIns: CheckInView[] }) {
       ) : (
         <div className="grid grid-cols-2 gap-2">
           {[
-            { c: before, p: bPhoto, label: "Before" },
-            { c: after, p: aPhoto, label: "After" },
-          ].map(({ c, p, label }) => (
+            { f: before, p: bPhoto, label: "Before" },
+            { f: after, p: aPhoto, label: "After" },
+          ].map(({ f, p, label }) => (
             <figure key={label} className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-card)] bg-surface-2">
               {/* eslint-disable-next-line @next/next/no-img-element -- auth-gated photo URL */}
-              <img src={p.url} alt={`${label}, ${formatDayMonth(c.weekOf)}`} className="size-full object-cover" />
-              <Tag className="left-2">{formatDayMonth(c.weekOf)}</Tag>
+              <img src={p.url} alt={`${label}, ${f.label}`} className="size-full object-cover" />
+              <Tag className="left-2">{f.label}</Tag>
             </figure>
           ))}
         </div>

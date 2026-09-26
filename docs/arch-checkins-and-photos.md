@@ -4,7 +4,8 @@ The weekly check-in: up to three photos (front, side, back), an optional weight 
 posted to a squad for one week.
 
 > Related: [arch-squads-and-isolation.md](./arch-squads-and-isolation.md) (who can see it) ·
-> [arch-notifications.md](./arch-notifications.md) (who hears about it)
+> [arch-notifications.md](./arch-notifications.md) (who hears about it) ·
+> [arch-goals.md](./arch-goals.md) (goal photos, served through the same route)
 
 ---
 

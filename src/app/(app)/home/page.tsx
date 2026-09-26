@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Target } from "lucide-react";
 import { appContext } from "@/lib/squads/access";
 import { listMembers, squadProgress, submittedUserIds } from "@/lib/checkins/queries";
+import { goalFor } from "@/lib/goals/queries";
 import { db, schema } from "@/lib/db";
 import { comingSunday, daysBetween, formatFullDay, greetingFor, hourIST, todayIST, weekKeyFor } from "@/lib/dates";
 import { copy } from "@/lib/copy";
+import { cn } from "@/lib/cn";
 import { AppFrame } from "@/components/ui/layout";
 import { Wordmark } from "@/components/ui/brand";
 import { Avatar } from "@/components/ui/avatar";
@@ -22,12 +24,13 @@ export default async function Home() {
   const today = todayIST(now);
   const week = weekKeyFor(today);
 
-  const [members, submitted, squad, progress, requests] = await Promise.all([
+  const [members, submitted, squad, progress, requests, goal] = await Promise.all([
     listMembers(scope),
     submittedUserIds(scope, week),
     db().query.squads.findFirst({ where: eq(schema.squads.id, scope.squadId) }),
     squadProgress(scope),
     requestsForOwner(user.id),
+    goalFor(scope, user.id),
   ]);
   const me = members.find((m) => m.userId === user.id);
 
@@ -71,6 +74,25 @@ export default async function Home() {
             <ChevronRight className="size-5" />
           </span>
         </div>
+      </Link>
+
+      <Link
+        href="/progress"
+        className={cn("mt-3 flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-2.5 pr-4", !goal && "border-dashed")}
+      >
+        {goal ? (
+          // eslint-disable-next-line @next/next/no-img-element -- auth-gated photo URL
+          <img src={goal.url} alt="" className="aspect-[3/4] w-11 shrink-0 rounded-lg bg-surface-2 object-cover" />
+        ) : (
+          <span className="flex aspect-[3/4] w-11 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-brand" aria-hidden>
+            <Target size={18} strokeWidth={1.75} />
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] text-ink-soft">{goal ? copy.goal.title : copy.goal.homeEmptyBody}</p>
+          <p className="truncate text-[15px] font-medium">{goal ? (goal.caption ?? copy.goal.homeFallback) : copy.goal.homeEmpty}</p>
+        </div>
+        <ChevronRight className="size-4 shrink-0 text-ink-soft" aria-hidden />
       </Link>
 
       <JoinRequests requests={requests} showSquad={squads.length > 1} />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Camera, ChevronRight } from "lucide-react";
 import type { CheckInView } from "@/lib/checkins/queries";
+import type { GoalView } from "@/lib/goals/queries";
 import { formatDayMonthYear } from "@/lib/dates";
 import { EmptyState, ButtonLink } from "@/components/ui/primitives";
 import { Compare } from "./compare";
@@ -9,9 +10,20 @@ import { CheckInDetail } from "./checkin-detail";
 
 /**
  * Shared by your own Progress tab and a squad-mate's page. `checkIns` is oldest first. Your
- * rows open the check-in to edit; a squad-mate's open their photos, weight and note.
+ * rows open the check-in to edit; a squad-mate's open their photos, weight and note. Their goal
+ * photo, if any, is one of the choices in Compare.
  */
-export function ProgressView({ checkIns, own, name = "" }: { checkIns: CheckInView[]; own: boolean; name?: string }) {
+export function ProgressView({
+  checkIns,
+  goal = null,
+  own,
+  name = "",
+}: {
+  checkIns: CheckInView[];
+  goal?: GoalView | null;
+  own: boolean;
+  name?: string;
+}) {
   const submitted = checkIns.filter((c) => c.submitted);
   if (checkIns.length === 0) {
     return (
@@ -30,7 +42,7 @@ export function ProgressView({ checkIns, own, name = "" }: { checkIns: CheckInVi
     <div className="flex flex-col gap-8">
       <section>
         <h2 className="mb-3 text-[17px] font-semibold">Compare</h2>
-        <Compare checkIns={submitted} />
+        <Compare checkIns={submitted} goal={goal} />
       </section>
       <section>
         <h2 className="mb-3 text-[17px] font-semibold">Weight</h2>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keyBelongsTo, memberPrefix, photoKey, squadPrefix } from "./keys";
+import { goalKey, keyBelongsTo, memberPrefix, photoKey, squadPrefix } from "./keys";
 import { sniffImageType } from "./image";
 
 const SQUAD_A = "11111111-1111-4111-8111-111111111111";
@@ -26,6 +26,14 @@ describe("storage keys", () => {
     expect(keyBelongsTo(key, SQUAD_B, USER)).toBe(false);
     expect(keyBelongsTo(key, SQUAD_A, OTHER)).toBe(false);
     expect(keyBelongsTo(`${memberPrefix(SQUAD_A, USER)}../${OTHER}/x.jpg`, SQUAD_A, USER)).toBe(false);
+  });
+
+  it("files a goal photo under its squad and member, so leaving takes it", () => {
+    const key = goalKey(SQUAD_A, USER, "image/jpeg");
+    expect(key.startsWith(`squads/${SQUAD_A}/${USER}/goal/goal-`)).toBe(true);
+    expect(keyBelongsTo(key, SQUAD_A, USER)).toBe(true);
+    expect(keyBelongsTo(key, SQUAD_B, USER)).toBe(false);
+    expect(goalKey(SQUAD_A, USER, "image/jpeg")).not.toBe(key);
   });
 
   it("keeps squad prefixes disjoint", () => {

@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { PhotoView } from "@/lib/checkins/queries";
 import { IconButton } from "./primitives";
 import { cn } from "@/lib/cn";
 
-/** Full-screen photo, swipe or arrow between poses. Photos must be `/api/photos/<id>` URLs. */
+/**
+ * Full-screen photo, swipe or arrow between poses. Photos must be `/api/photos/<id>` URLs;
+ * `pose` is the label beside the title ("front", "goal").
+ */
 export function PhotoViewer({
   photos,
   index,
@@ -14,7 +16,7 @@ export function PhotoViewer({
   onClose,
   title,
 }: {
-  photos: PhotoView[];
+  photos: { id: string; url: string; pose: string }[];
   index: number;
   onIndex: (i: number) => void;
   onClose: () => void;
