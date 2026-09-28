@@ -63,7 +63,7 @@ tap Save ─▶ saveCheckIn ─▶ submitted_at set ─▶ squad can see it ─�
   reads the live stream from `getUserMedia` and draws the shutter frame into a canvas, cropped to
   the 3:4 viewfinder; the JPEG lives only in memory until it uploads. It is not the OS camera
   (`<input capture>`), because on some Android camera apps that saves a copy to the gallery. A
-  knee-up outline of the pose (`PoseGuide`: front and back share one, side is a profile) fills
+  knee-up outline of the pose (`PoseGuide`: front standing, side in profile, back in a double-biceps flex) fills
   the viewfinder from head to knees, so everyone frames their photos the same way week to week.
   It is only a guide and is not in the photo. There is a
   self-timer (off, 3 s, 10 s) for setting the phone down, and a front/back flip that the phone

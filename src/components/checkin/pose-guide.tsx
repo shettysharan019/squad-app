@@ -4,8 +4,8 @@ import type { Pose } from "@/lib/db/schema";
  * Knee-up outlines for the camera viewfinder and the empty photo slots. Drawn on a 3:4 grid
  * (300 × 400) with the head near the top and the knees at the bottom edge, then shown slightly
  * zoomed (`ZOOM`, from the top centre) so the body fills more of the frame and the bottom edge
- * falls just above the knees. Front and back share an outline, drawn as the right half and
- * mirrored.
+ * falls just above the knees. Front and back are drawn as the right half and mirrored; the back
+ * is a double-biceps flex whose fists reach nearly to the frame's edges.
  */
 const ZOOM = 1.1;
 const VIEW_BOX = `${(300 - 300 / ZOOM) / 2} 0 ${300 / ZOOM} ${400 / ZOOM}`;
@@ -24,6 +24,28 @@ const HALF =
   // side of the chest, waist, hip, outer thigh to the knee
   "C192 198 190 212 189 226C188 242 190 256 193 270C196 284 198 300 197 318" +
   "C196 350 193 378 191 400";
+
+/**
+ * From behind in a double-biceps flex: upper arms out from the shoulders, fists curled in by the
+ * head, a straight taper to the waist and the feet set apart.
+ */
+const FLEX =
+  // head, ear, jaw, a short neck
+  "M150 37C160 37 168 43 169 54C172 55 173 60 172 66C171 72 170 76 169 78C168 86 166 92 166 98" +
+  "C165 102 165 105 166 107" +
+  // trapezius, the deltoid, the biceps peak along the top of the upper arm to the crook of the elbow
+  "C174 110 186 100 197 97C208 94 216 100 224 99C227 90 236 86 241 94" +
+  // inner forearm up to the fist, round the fist, outer forearm down to the elbow
+  "C239 84 239 66 234 52C228 53 222 54 221 48C220 42 220 37 222 35C226 31 240 31 246 34" +
+  "C249 36 250 42 249 47C256 58 268 70 274 82C278 90 280 100 277 107" +
+  // the triceps along the underside of the upper arm, back to the armpit
+  "C272 116 260 126 248 134C240 140 228 142 214 142" +
+  // side of the back tapering to the waist, hip, outer thigh to the knee
+  "C212 150 206 162 198 174C192 184 188 196 186 210C185 216 183 222 183 226" +
+  "C184 238 198 250 205 264C211 278 215 294 215 312C215 334 212 370 211 400";
+
+/** The flex's inside legs, set apart, one line from knee to knee through the crotch. */
+const FLEX_LEGS = "M116 400C118 380 122 358 126 346C132 330 144 314 150 308C156 314 168 330 174 346C178 358 182 380 184 400";
 
 /** The inside of both legs, one line from knee to knee through the crotch. */
 const LEGS = "M141 400C140 370 141 340 144 318C145 312 147 308 150 308C153 308 155 312 156 318C159 340 160 370 159 400";
@@ -55,6 +77,12 @@ export function PoseGuide({ pose, className, strokeWidth = 2 }: { pose: Pose; cl
         <>
           <path d={SIDE_BODY} vectorEffect="non-scaling-stroke" />
           <path d={SIDE_ARM} vectorEffect="non-scaling-stroke" />
+        </>
+      ) : pose === "back" ? (
+        <>
+          <path d={FLEX} vectorEffect="non-scaling-stroke" />
+          <path d={FLEX} transform="matrix(-1 0 0 1 300 0)" vectorEffect="non-scaling-stroke" />
+          <path d={FLEX_LEGS} vectorEffect="non-scaling-stroke" />
         </>
       ) : (
         <>
