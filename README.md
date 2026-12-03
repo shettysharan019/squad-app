@@ -6,6 +6,12 @@ back photos, an optional weight and a note — posted to your squad, who react a
 It is a Progressive Web App: one Next.js codebase that installs on iPhone and Android straight
 from the browser. No app store, no developer accounts, no cost.
 
+| Welcome | Home | Check-in | Squad board | Progress |
+| --- | --- | --- | --- | --- |
+| ![Welcome screen: better together](docs/screenshots/welcome.webp) | ![Home: next check-in countdown and the squad's status](docs/screenshots/home.webp) | ![Weekly check-in: front, side and back photo guides](docs/screenshots/checkin.webp) | ![Squad board: each member's check-in for the week, with reactions](docs/screenshots/board.webp) | ![Progress: compare two check-ins side by side](docs/screenshots/progress.webp) |
+
+Names and weights are blurred in these screenshots.
+
 - Architecture: [`docs/arch-overview.md`](docs/arch-overview.md)
 - Design system: [`docs/design-system.md`](docs/design-system.md)
 
